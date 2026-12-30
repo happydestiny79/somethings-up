@@ -68,7 +68,8 @@ exact string is how a right idea gets marked wrong.
 
 - No human has played it. A kid should be the one to say whether question 3 feels fair.
 - No audio file: the voice note is a UI row with a transcript, not a real recording.
-- No art pass: photos are tinted placeholders and one monospace screenshot. Art is a Cursor-first
-  job per project convention.
+- No art pass: photos are tinted placeholders and one monospace screenshot. The Cursor-first art
+  rule was retired 2026-12-30, so this is an in-house job now — an image pass over the two photo
+  slots and the roster screenshot is the next step, not a handoff.
 - Answer matching is generous by design and will still miss phrasings nobody wrote down. Every
   reject offers a way forward, and hints are free, so a miss cannot block or charge a player.
