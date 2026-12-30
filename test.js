@@ -75,7 +75,21 @@ ok('locked app exists', !!journal);
 eq('journal code is stated in its clue', L.clueText(CASE, journal.clue).indexOf(journal.code) !== -1, true);
 eq('journal clue resolves', !!L.clueItem(CASE, journal.clue), true);
 
-/* 8. a broken case is caught, not shipped */
+/* 8. every photo the case points at exists on disk, with alt text */
+var photoCount = 0;
+CASE.phone.apps.filter(function (a) { return a.type === 'photos'; }).forEach(function (a) {
+  a.albums.forEach(function (alb) {
+    alb.items.forEach(function (it) {
+      if (!it.src) return;
+      photoCount++;
+      ok('photo file exists: ' + it.src, fs.existsSync(path.join(__dirname, it.src)));
+      ok('photo has alt text: ' + it.id, !!it.alt);
+    });
+  });
+});
+ok('at least two real photos are wired', photoCount >= 2, 'found ' + photoCount);
+
+/* 9. a broken case is caught, not shipped */
 var broken = JSON.parse(JSON.stringify(CASE));
 broken.guide.questions[0].accept = [];
 ok('empty accept list is caught', L.validateCase(broken).ok === false);
@@ -86,7 +100,7 @@ var broken3 = JSON.parse(JSON.stringify(CASE));
 broken3.guide.questions[1].hints = ['only one'];
 ok('short hint ladder is caught', L.validateCase(broken3).ok === false);
 
-/* 9. determinism: same input, same verdict */
+/* 10. determinism: same input, same verdict */
 eq('matching is deterministic', L.matchAnswer(q2, 'she was embarrassed').result, L.matchAnswer(q2, 'SHE WAS EMBARRASSED!!').result);
 
 console.log(fail ? 'FAILURES:\n  ' + failures.join('\n  ') : '');

@@ -64,7 +64,10 @@
 
   .shot{background:#f4f4f2;color:#111;border-radius:8px;padding:12px 14px;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}
   .cap{color:var(--dim);font-size:11px;margin-top:6px}
-  .ph{border-radius:10px;height:82px;display:grid;place-items:end start;padding:6px;font-size:10px;color:#cfd8e6}
+  .shots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .shots img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;display:block;background:#0e141d}
+  .shotcell .cap{margin-top:4px}
+  .ph{border-radius:10px;aspect-ratio:1/1;display:grid;place-items:end start;padding:6px;font-size:10px;color:#cfd8e6}
   .albums{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .album{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer}
   .album b{font-size:12px;display:block}
@@ -132,7 +135,7 @@
   <button id="again" type="button">Read it again</button>
 </div></div>
 
-<script src="logic.js?v=4"></script>
+<script src="logic.js?v=5"></script>
 <script>
 (function(){
   'use strict';
@@ -329,8 +332,10 @@
     var alb = a.albums.filter(function (x) { return x.id === aid; })[0];
     if (!alb) return;
     sc.appendChild(appBar(alb.title));
+    var grid = null;
     alb.items.forEach(function (it) {
       if (it.kind === 'shot') {
+        grid = null;
         var card = el('div', 'row');
         var shot = el('div', 'shot');
         shot.textContent = (it.lines || []).join('\n');
@@ -338,15 +343,25 @@
         card.appendChild(el('div', 'cap', it.caption || ''));
         card.addEventListener('click', function () { bump('photo:' + it.id); });
         sc.appendChild(card);
+        return;
+      }
+      if (!grid) { grid = el('div', 'shots'); sc.appendChild(grid); }
+      var cell = el('div', 'shotcell');
+      if (it.src) {
+        var im = document.createElement('img');
+        im.src = it.src;
+        im.alt = it.alt || it.caption || 'photo';
+        im.loading = 'lazy';
+        cell.appendChild(im);
       } else {
         var ph = el('div', 'ph');
         ph.style.background = 'linear-gradient(160deg,' + (it.tint || '#2b3440') + ',#0e141d)';
-        ph.style.marginBottom = '8px';
-        ph.textContent = it.caption || '';
-        ph.dataset.photo = it.id;
-        ph.addEventListener('click', function () { bump('photo:' + it.id); });
-        sc.appendChild(ph);
+        cell.appendChild(ph);
       }
+      cell.appendChild(el('div', 'cap', it.caption || ''));
+      cell.dataset.photo = it.id;
+      cell.addEventListener('click', function () { bump('photo:' + it.id); });
+      grid.appendChild(cell);
     });
   }
 
@@ -498,7 +513,7 @@
 
   /* ---------- boot ---------- */
   function boot() {
-    fetch('case.json?v=4')
+    fetch('case.json?v=5')
       .then(function (r) { if (!r.ok) throw new Error('case.json ' + r.status); return r.json(); })
       .then(function (c) {
         var v = L.validateCase(c);

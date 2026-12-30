@@ -16,7 +16,9 @@ reused is the *shape*: an explorable phone, a guide that asks short questions, a
   the story. Swap this file and the game is a different game.
 - `logic.js` — pure rules: answer matching, the hint ladder, the stall test, case validation.
   No DOM. Runs in Node (`module.exports`) and in the page (`window.Logic`).
-- `test.js` — `node test.js`. 42 tests over the rules and over `case.json` itself.
+- `assets/` — the two photos the case points at (`ph1.jpg`, `ph2.jpg`).
+- `test.js` — `node test.js`. 47 tests over the rules, over `case.json`, and over the assets it
+  points at.
 - `deploy.sh` — one-command redeploy (`deploy somethings-up "message"`).
 
 ## Run it
@@ -63,13 +65,18 @@ exact string is how a right idea gets marked wrong.
 - Ending: the accepted answer is appended to the Nia thread as Sam's own words, Nia replies, the
   closing card shows.
 - Mobile 390×844: no horizontal overflow, no control outside the viewport, real click registers.
+- Photos: both files load at 1024×1024, render at 154 px in the 2-up grid, and the case file is
+  tested against the disk — a missing photo or a missing `alt` fails `node test.js`.
 
 ## Not verified
 
 - No human has played it. A kid should be the one to say whether question 3 feels fair.
 - No audio file: the voice note is a UI row with a transcript, not a real recording.
-- No art pass: photos are tinted placeholders and one monospace screenshot. The Cursor-first art
-  rule was retired 2026-12-30, so this is an in-house job now — an image pass over the two photo
-  slots and the roster screenshot is the next step, not a handoff.
+- The two photos are generated in-house (the Cursor-first art rule was retired 2026-12-30), and
+  they show objects, not people: one dropped shoe and a gym bag on a scuffed floor, and three pairs
+  of sneakers on a sunny curb for "the three of us". No faces, so no uncanny kid likenesses in a
+  game about a kid.
+- The roster clue stays DOM text in a monospace frame, not a generated image. Image models cannot
+  hold a legible name and a dash on the right line, and the clue has to be readable to be a clue.
 - Answer matching is generous by design and will still miss phrasings nobody wrote down. Every
   reject offers a way forward, and hints are free, so a miss cannot block or charge a player.

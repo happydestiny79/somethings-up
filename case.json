@@ -229,8 +229,8 @@
             "title": "Recents",
             "hidden": false,
             "items": [
-              { "id": "ph1", "kind": "blank", "tint": "#2b3440", "caption": "locker room floor, thursday" },
-              { "id": "ph2", "kind": "blank", "tint": "#3a3030", "caption": "the three of us, last summer" }
+              { "id": "ph1", "kind": "photo", "src": "assets/ph1.jpg", "tint": "#2b3440", "alt": "A school locker-room floor: one dropped running shoe and a gym bag", "caption": "locker room floor, thursday" },
+              { "id": "ph2", "kind": "photo", "src": "assets/ph2.jpg", "tint": "#3a3030", "alt": "Three pairs of worn sneakers side by side on a sunny curb", "caption": "the three of us, last summer" }
             ]
           },
           {
