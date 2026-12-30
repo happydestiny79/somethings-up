@@ -1,0 +1,320 @@
+{
+  "id": "nia_quiet_week",
+  "title": "Something's Up",
+  "subtitle": "A week of quiet",
+  "player": { "name": "Sam" },
+  "guide": {
+    "intro": "Nia has gone quiet. You have her messages and you have your own phone. Work out what is going on — then say something.",
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "What happened to Nia this week?",
+        "acceptText": "Yes. She was cut from the roster and she told nobody.",
+        "accept": [
+          "cut from",
+          "got cut",
+          "was cut",
+          "didn't make the team",
+          "did not make the team",
+          "didn't make the roster",
+          "not on the team",
+          "off the team",
+          ["roster", "cut"]
+        ],
+        "reject": [
+          {
+            "contains": ["did nothing", "nothing happened"],
+            "text": "The phone disagrees. Open Photos and look for the album with the newer date."
+          }
+        ],
+        "partial": [
+          {
+            "contains": ["team"],
+            "text": "Right place. Now say what happened to her on it."
+          },
+          {
+            "contains": ["coach"],
+            "text": "The coach is in it. But what did he do?"
+          },
+          {
+            "contains": ["roster"],
+            "text": "The roster is the evidence. Read the line with her name on it."
+          }
+        ],
+        "rejectText": "Not it yet. Something she sent you is missing from this screen.",
+        "hints": [
+          "She sent you something late at night and took it back a minute later.",
+          "Photos, then the album called Deleted.",
+          "She was cut from the track roster."
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "Why did she delete it instead of telling you?",
+        "acceptText": "Right. Being cut was public, and saying it out loud would have made it real.",
+        "accept": [
+          "embarrass",
+          "ashamed",
+          "humiliat",
+          "too proud",
+          ["didn't want", "know"],
+          ["did not want", "know"],
+          ["didn't want", "know"],
+          ["couldn't", "say"],
+          ["could not", "say"],
+          ["hard", "say"],
+          ["hurt", "say"],
+          ["scared", "say"],
+          ["afraid", "say"]
+        ],
+        "reject": [
+          {
+            "contains": ["hates me", "doesn't like me", "does not like me"],
+            "text": "Nothing on the phone says that. She deleted a message, not a friendship."
+          }
+        ],
+        "partial": [
+          {
+            "contains": ["sad"],
+            "text": "She is sad. But sad is not why she hid it. Say why she hid it from you."
+          },
+          {
+            "contains": ["busy"],
+            "text": "Busy would show up as short replies, not a deleted photo at midnight."
+          }
+        ],
+        "rejectText": "Close the gap: what would saying it out loud have cost her?",
+        "hints": [
+          "Read her own last message again. She is asking for something without asking.",
+          "The caption under the screenshot, and the roster line about her.",
+          "Being cut was public. Telling you would mean saying it out loud and watching your face."
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "What do you say to her?",
+        "acceptText": "That is the whole game. You named what you saw and you did not make her ask.",
+        "accept": [
+          "i'm here",
+          "im here",
+          "here for you",
+          "how are you",
+          "are you ok",
+          "you ok",
+          "what happened",
+          "i noticed",
+          "noticed the roster",
+          "saw the roster",
+          "you don't have to talk",
+          "dont have to talk",
+          "don't have to tell me",
+          "want to talk",
+          "let's talk",
+          "lets talk",
+          "hang out",
+          "come over",
+          "that sucks",
+          "i'm sorry",
+          "im sorry",
+          "talk about it",
+          "whenever you want",
+          "i'm not going anywhere",
+          "im not going anywhere"
+        ],
+        "reject": [
+          {
+            "contains": ["nothing at all", "say nothing", "do nothing"],
+            "text": "Nothing is what a whole week of nothing already did. She deleted a message hoping somebody would notice. Name what you noticed."
+          },
+          {
+            "contains": ["leave her alone", "give her space"],
+            "text": "Space is not wrong — but space with nobody noticing is how she got here. Try naming what you saw first."
+          },
+          {
+            "contains": ["ask dev"],
+            "text": "Dev does not know either. She sent it to you."
+          }
+        ],
+        "partial": [
+          {
+            "contains": ["sorry for"],
+            "text": "Apologising is fine. Say what you are sorry about, and that you are still here."
+          }
+        ],
+        "rejectText": "Say something that shows you noticed, and that she does not have to explain it.",
+        "hints": [
+          "Her message was a way of asking to be noticed without asking.",
+          "What would you want said to you, if you were the one who got cut?",
+          "Say what you saw and that you are not going anywhere: I saw the roster. That sucks. I'm not going anywhere."
+        ]
+      }
+    ]
+  },
+  "epilogue": {
+    "from": "Nia",
+    "lines": [
+      "yeah",
+      "it does suck",
+      "can you not tell dev",
+      "i'll come over saturday"
+    ],
+    "groupLine": "Nia is back in the chat",
+    "closing": "You found this by reading, not guessing. Guessing is what a quiet week is made of."
+  },
+  "phone": {
+    "clock": "4:52",
+    "battery": "38%",
+    "apps": [
+      {
+        "type": "messages",
+        "id": "messages",
+        "label": "Messages",
+        "badge": 2,
+        "icon": "M",
+        "threads": [
+          {
+            "id": "t_nia",
+            "with": "Nia",
+            "messages": [
+              { "from": "them", "at": "Mon 4:41", "text": "practice was long" },
+              { "from": "me", "at": "Mon 4:44", "text": "you left early" },
+              { "from": "them", "at": "Mon 4:45", "text": "yeah" },
+              { "from": "me", "at": "Mon 4:47", "text": "u ok?" },
+              { "from": "them", "at": "Mon 4:48", "text": "all good" },
+              { "from": "me", "at": "Mon 5:02", "text": "want to come over saturday?" },
+              { "from": "them", "at": "Mon 5:40", "text": "maybe" },
+              { "from": "me", "at": "Tue 11:20", "text": "?" },
+              {
+                "from": "them",
+                "at": "Tue 11:41",
+                "voice": {
+                  "seconds": 9,
+                  "transcript": "...it's fine. honestly. don't worry about it."
+                }
+              },
+              { "from": "system", "at": "", "text": "Seen. No reply since." }
+            ]
+          },
+          {
+            "id": "t_group",
+            "with": "the three of us",
+            "messages": [
+              { "from": "me", "at": "Mon 6:10", "text": "who's bringing the ball thursday" },
+              { "from": "dev", "at": "Mon 6:12", "text": "me" },
+              { "from": "dev", "at": "Tue 4:30", "text": "nia u there" },
+              { "from": "system", "at": "Tue 4:33", "text": "Nia left the chat" },
+              { "from": "dev", "at": "Tue 4:34", "text": "did u do something" }
+            ]
+          },
+          {
+            "id": "t_dev",
+            "with": "Dev",
+            "messages": [
+              { "from": "dev", "at": "Tue 8:02", "text": "she's not answering me either" },
+              { "from": "dev", "at": "Tue 8:03", "text": "coach talked to her after practice i think" },
+              { "from": "me", "at": "Tue 8:05", "text": "like what" },
+              { "from": "dev", "at": "Tue 8:05", "text": "idk. she was crying a little tbh" }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "photos",
+        "id": "photos",
+        "label": "Photos",
+        "icon": "P",
+        "albums": [
+          {
+            "id": "a_recent",
+            "title": "Recents",
+            "hidden": false,
+            "items": [
+              { "id": "ph1", "kind": "blank", "tint": "#2b3440", "caption": "locker room floor, thursday" },
+              { "id": "ph2", "kind": "blank", "tint": "#3a3030", "caption": "the three of us, last summer" }
+            ]
+          },
+          {
+            "id": "a_deleted",
+            "title": "Deleted · 5 days ago",
+            "hidden": true,
+            "items": [
+              {
+                "id": "ph3",
+                "kind": "shot",
+                "caption": "Nia sent this at 11:52 pm Tuesday. It was gone a minute later.",
+                "lines": [
+                  "MIDDLE SCHOOL TRACK",
+                  "SPRING ROSTER — FINAL",
+                  "",
+                  "S. OKAFOR ......... 800m",
+                  "D. LEWIS .......... 400m",
+                  "N. REYES .......... —",
+                  "",
+                  "cuts posted friday"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "notes",
+        "id": "notes",
+        "label": "Notes",
+        "icon": "N",
+        "notes": [
+          {
+            "id": "n_lunch",
+            "title": "?",
+            "lines": [
+              "ask nia about the lunch thing",
+              "she said it was nothing but she went quiet after"
+            ]
+          },
+          { "id": "n_feb", "title": "feb 25", "lines": ["feb 25 = day we became friends", "do NOT forget", "code for my journal is 0225 because of it"] },
+          { "id": "n_mom", "title": "mom said", "lines": ["milk", "batteries", "the good cereal"] }
+        ]
+      },
+      {
+        "type": "calendar",
+        "id": "calendar",
+        "label": "Calendar",
+        "icon": "C",
+        "days": [
+          { "id": "c_practice", "when": "Thu 4:15", "title": "Track practice", "note": "Nia: not going — removed herself" },
+          { "id": "c_feb", "when": "Feb 25", "title": "feb 25", "note": "the day we became friends" }
+        ]
+      },
+      {
+        "type": "locked",
+        "id": "journal",
+        "label": "Journal",
+        "icon": "J",
+        "code": "0225",
+        "clue": "notes/n_feb",
+        "items": [
+          {
+            "id": "j_1",
+            "when": "3 days ago",
+            "lines": [
+              "Dev keeps asking what I did.",
+              "I didn't do anything.",
+              "I think that's the problem.",
+              "I keep playing her message. Six times now.",
+              "I don't know what to say, so I say nothing."
+            ]
+          },
+          {
+            "id": "j_2",
+            "when": "yesterday",
+            "lines": [
+              "Nobody at school said anything either.",
+              "Maybe saying the wrong thing is worse than saying nothing.",
+              "Is that true though."
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

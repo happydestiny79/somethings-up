@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Something's Up — a week of quiet</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b24; --panel2:#1e2530; --line:#2b3442;
+    --ink:#e7edf5; --dim:#8b97a8; --me:#2f6df6; --them:#2a3240;
+    --ok:#3ddc97; --warn:#ffcf5c; --bad:#ff6b6b; --accent:#7ee0c0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:radial-gradient(1200px 700px at 50% -10%,#18202c 0%,var(--bg) 60%);
+    color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    padding:14px;display:flex;justify-content:center;
+  }
+  #wrap{display:grid;grid-template-columns:1fr;gap:14px;width:100%;max-width:400px;align-items:start}
+  @media (min-width:820px){#wrap{grid-template-columns:346px 372px;max-width:760px}}
+
+  #phone{
+    position:relative;background:#000;border:1px solid #333d4c;border-radius:34px;
+    padding:10px;box-shadow:0 24px 60px rgba(0,0,0,.55);height:min(660px,58vh);display:flex;flex-direction:column;
+  }
+  @media (min-width:820px){#phone{height:660px}}
+  #status{display:flex;justify-content:space-between;align-items:center;padding:2px 10px 6px;color:var(--dim);font-size:12px;letter-spacing:.4px}
+  #screen{flex:1;overflow-y:auto;background:var(--panel);border-radius:24px;padding:12px;min-height:0}
+  #homebar{height:14px;display:flex;justify-content:center;align-items:center}
+  #homebar::after{content:"";width:96px;height:4px;border-radius:99px;background:#3b4657}
+
+  h1{font-size:16px;margin:0 0 2px}
+  .sub{color:var(--dim);font-size:12px;margin-bottom:10px}
+  .appbar{display:flex;align-items:center;gap:8px;margin-bottom:10px;position:sticky;top:-12px;background:var(--panel);padding:8px 0 6px;z-index:2}
+  .back{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px}
+  .appbar b{font-size:14px}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .tile{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center;cursor:pointer;position:relative}
+  .tile:hover{border-color:#41506a}
+  .glyph{width:40px;height:40px;margin:0 auto 6px;border-radius:12px;display:grid;place-items:center;font-weight:700;background:#243044;color:var(--accent)}
+  .tile span{font-size:11px;color:var(--dim)}
+  .badge{position:absolute;top:6px;right:8px;background:var(--bad);color:#fff;border-radius:99px;font-size:10px;padding:1px 5px;font-weight:700}
+
+  .row{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}
+  .row:hover{border-color:#41506a}
+  .row .who{font-weight:600;font-size:13px}
+  .row .prev{color:var(--dim);font-size:12px;margin-top:2px}
+  .row .when{float:right;color:var(--dim);font-size:11px}
+
+  .bubbles{display:flex;flex-direction:column;gap:6px}
+  .b{max-width:82%;padding:7px 10px;border-radius:14px;font-size:13px;position:relative}
+  .b.them{background:var(--them);align-self:flex-start;border-bottom-left-radius:4px}
+  .b.me{background:var(--me);align-self:flex-end;border-bottom-right-radius:4px}
+  .b.sys{align-self:center;background:none;color:var(--dim);font-size:11px;font-style:italic}
+  .b .at{display:block;font-size:10px;color:rgba(255,255,255,.55);margin-top:3px}
+  .voice{display:flex;align-items:center;gap:8px;background:#1b2434;border:1px solid #2b3a52;border-radius:12px;padding:8px 10px;cursor:pointer;min-width:150px}
+  .voice:hover{border-color:#41506a}
+  .voice .play{width:22px;height:22px;border-radius:99px;background:var(--accent);color:#06251c;display:grid;place-items:center;font-size:10px;font-weight:700}
+  .voice .wig{flex:1;height:14px;background:repeating-linear-gradient(90deg,#46587a 0 2px,transparent 2px 4px);opacity:.7}
+  .voice .rep{font-size:10px;color:var(--dim)}
+  .transcript{margin-top:6px;color:var(--accent);font-size:12px}
+
+  .shot{background:#f4f4f2;color:#111;border-radius:8px;padding:12px 14px;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+  .cap{color:var(--dim);font-size:11px;margin-top:6px}
+  .ph{border-radius:10px;height:82px;display:grid;place-items:end start;padding:6px;font-size:10px;color:#cfd8e6}
+  .albums{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .album{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer}
+  .album b{font-size:12px;display:block}
+  .album small{color:var(--dim);font-size:11px}
+  .hidden-album{border-color:#5c4a7a}
+
+  .pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .pinpad button{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px;font-size:16px;cursor:pointer}
+  .pinpad button:hover{border-color:#41506a}
+  .dots{display:flex;gap:10px;justify-content:center;margin:12px 0;font-size:22px;letter-spacing:2px;color:var(--accent)}
+  .shake{animation:sh .3s}
+  @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+  #guide{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+  #qhead{display:flex;gap:8px;align-items:baseline;margin-bottom:8px}
+  #qnum{font-size:11px;color:var(--accent);border:1px solid #2c5a4c;border-radius:99px;padding:1px 7px;flex:none}
+  #qtext{font-weight:600;font-size:14px}
+  #intro{color:var(--dim);font-size:12px;margin-bottom:8px}
+  #answerForm{display:flex;gap:8px}
+  #answer{flex:1;min-width:0;background:#0b0f16;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 10px;font-size:13px}
+  #answer:focus{outline:none;border-color:#3f6f8f}
+  #send{background:var(--me);border:0;color:#fff;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;cursor:pointer;flex:none}
+  #fb{font-size:13px;margin-top:10px;min-height:20px;color:var(--dim)}
+  #fb.ok{color:var(--ok)} #fb.partial{color:var(--warn)} #fb.bad{color:var(--bad)} #fb.short{color:var(--warn)}
+  #hintrow{display:flex;gap:8px;align-items:center;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  #hintbtn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:7px 10px;font-size:12px;cursor:pointer}
+  #hintbtn[disabled]{opacity:.45;cursor:not-allowed}
+  #hintwhy{color:var(--dim);font-size:11px}
+  #hintbox{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+  .hint{background:#101827;border-left:2px solid var(--accent);border-radius:0 8px 8px 0;padding:7px 9px;font-size:12px;color:#c7d6e6}
+  #closing{position:fixed;inset:0;background:rgba(6,9,14,.88);display:none;place-items:center;padding:20px;z-index:9}
+  #closing .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:420px;text-align:center}
+  #closing h2{margin:0 0 8px;font-size:17px}
+  #closing p{color:var(--dim);font-size:13px}
+  #closing button{background:var(--accent);color:#06251c;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="phone">
+    <div id="status"><span id="clock">4:52</span><span>battery <b id="batt">38%</b></span></div>
+    <div id="screen" aria-live="polite"></div>
+    <div id="homebar"></div>
+  </div>
+
+  <div id="guide">
+    <div id="qhead"><span id="qnum">1 / 3</span><span id="qtext">Loading…</span></div>
+    <div id="intro"></div>
+    <form id="answerForm" autocomplete="off">
+      <input id="answer" placeholder="say it in your own words" aria-label="Your answer">
+      <button id="send" type="submit">Say it</button>
+    </form>
+    <div id="fb"></div>
+    <div id="hintrow">
+      <button id="hintbtn" type="button" disabled>Need a nudge?</button>
+      <span id="hintwhy">free — unlocks once you are stuck</span>
+    </div>
+    <div id="hintbox"></div>
+  </div>
+</div>
+
+<div id="closing"><div class="card">
+  <h2>You said something.</h2>
+  <p id="closingText"></p>
+  <button id="again" type="button">Read it again</button>
+</div></div>
+
+<script src="logic.js?v=4"></script>
+<script>
+(function(){
+  'use strict';
+  var L = window.Logic;
+  var $ = function (id) { return document.getElementById(id); };
+  var S = {
+    c: null,
+    app: 'home',
+    thread: null,
+    album: null,
+    journalOpen: false,
+    pin: '',
+    qi: 0,
+    done: false,
+    opened: {},
+    rejectsByQ: {},
+    openedHints: [],
+    startedAt: Date.now()
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (ch) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch];
+    });
+  }
+  function el(tag, cls, txt) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  }
+  function bump(id) { S.opened[id] = (S.opened[id] || 0) + 1; }
+
+  /* ---------- phone screens ---------- */
+  function screenHome() {
+    var sc = $('screen');
+    sc.innerHTML = '';
+    sc.appendChild(el('h1', null, S.c.title));
+    sc.appendChild(el('div', 'sub', S.c.subtitle + ' · Sam\'s phone'));
+    var g = el('div', 'grid');
+    S.c.phone.apps.forEach(function (a) {
+      var t = el('div', 'tile');
+      t.setAttribute('role', 'button');
+      t.setAttribute('tabindex', '0');
+      t.dataset.app = a.id;
+      var gl = el('div', 'glyph', a.icon || a.label[0]);
+      t.appendChild(gl);
+      t.appendChild(el('span', null, a.label));
+      if (a.badge) t.appendChild(el('div', 'badge', a.badge));
+      t.addEventListener('click', function () { openApp(a.id); });
+      g.appendChild(t);
+    });
+    sc.appendChild(g);
+  }
+
+  function appBar(title) {
+    var bar = el('div', 'appbar');
+    var b = el('button', 'back', '‹ Phone');
+    b.type = 'button';
+    b.addEventListener('click', function () { S.app = 'home'; S.thread = null; S.album = null; screenHome(); });
+    bar.appendChild(b);
+    bar.appendChild(el('b', null, title));
+    return bar;
+  }
+
+  function appById(id) {
+    return S.c.phone.apps.filter(function (a) { return a.id === id; })[0];
+  }
+
+  function openApp(id) {
+    S.app = id;
+    S.thread = null;
+    S.album = null;
+    S.pin = '';
+    bump('app:' + id);
+    renderApp();
+  }
+
+  function renderApp() {
+    var sc = $('screen');
+    var a = appById(S.app);
+    sc.innerHTML = '';
+    if (!a) { screenHome(); return; }
+    var inThread = a.type === 'messages' && !!S.thread;
+    var inAlbum = a.type === 'photos' && !!S.album;
+    if (!inThread && !inAlbum) sc.appendChild(appBar(a.label));
+
+    if (a.type === 'messages') {
+      if (S.thread) return renderThread(a, S.thread);
+      a.threads.forEach(function (t) {
+        var last = t.messages[t.messages.length - 1];
+        var r = el('div', 'row');
+        r.dataset.thread = t.id;
+        var w = el('div', 'who', t.with);
+        var when = el('span', 'when', (last && last.at) || '');
+        w.appendChild(when);
+        r.appendChild(w);
+        r.appendChild(el('div', 'prev', last ? (last.text || 'voice message') : ''));
+        r.addEventListener('click', function () { S.thread = t.id; bump('thread:' + t.id); renderApp(); });
+        sc.appendChild(r);
+      });
+      return;
+    }
+
+    if (a.type === 'photos') {
+      if (S.album) return renderAlbum(a, S.album);
+      var al = el('div', 'albums');
+      a.albums.forEach(function (bb) {
+        var c = el('div', 'album' + (bb.hidden ? ' hidden-album' : ''));
+        c.dataset.album = bb.id;
+        c.appendChild(el('b', null, bb.title));
+        c.appendChild(el('small', null, bb.items.length + ' item' + (bb.items.length === 1 ? '' : 's')));
+        c.addEventListener('click', function () { S.album = bb.id; bump('album:' + bb.id); renderApp(); });
+        al.appendChild(c);
+      });
+      sc.appendChild(al);
+      return;
+    }
+
+    if (a.type === 'notes') {
+      a.notes.forEach(function (n) {
+        var card = el('div', 'row');
+        card.appendChild(el('div', 'who', n.title));
+        n.lines.forEach(function (line) { card.appendChild(el('div', 'prev', line)); });
+        card.addEventListener('click', function () { bump('note:' + n.id); });
+        sc.appendChild(card);
+      });
+      return;
+    }
+
+    if (a.type === 'calendar') {
+      a.days.forEach(function (d) {
+        var r = el('div', 'row');
+        var w = el('div', 'who', d.title);
+        w.appendChild(el('span', 'when', d.when));
+        r.appendChild(w);
+        r.appendChild(el('div', 'prev', d.note || ''));
+        r.addEventListener('click', function () { bump('day:' + d.id); });
+        sc.appendChild(r);
+      });
+      return;
+    }
+
+    if (a.type === 'locked') {
+      if (!S.journalOpen) return renderPin(a);
+      a.items.forEach(function (it) {
+        var card = el('div', 'row');
+        card.appendChild(el('div', 'who', it.when));
+        it.lines.forEach(function (line) { card.appendChild(el('div', 'prev', line)); });
+        card.addEventListener('click', function () { bump('journal:' + it.id); });
+        sc.appendChild(card);
+      });
+    }
+  }
+
+  function renderThread(a, tid) {
+    var sc = $('screen');
+    var t = a.threads.filter(function (x) { return x.id === tid; })[0];
+    if (!t) return;
+    sc.appendChild(appBar(t.with));
+    var box = el('div', 'bubbles');
+    t.messages.forEach(function (m, i) {
+      if (m.from === 'system') { box.appendChild(el('div', 'b sys', m.text)); return; }
+      var b = el('div', 'b ' + (m.from === 'me' ? 'me' : 'them'));
+      if (m.voice) {
+        var key = 'voice:' + tid + ':' + i;
+        var v = el('div', 'voice');
+        v.dataset.voice = key;
+        v.appendChild(el('div', 'play', '▶'));
+        v.appendChild(el('div', 'wig'));
+        v.appendChild(el('div', null, '0:0' + Math.min(9, m.voice.seconds)));
+        var rep = el('div', 'rep', 'played ' + (S.opened[key] || 0) + '×');
+        v.appendChild(rep);
+        v.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          bump(key);
+          rep.textContent = 'played ' + S.opened[key] + '×';
+          var tr = b.querySelector('.transcript');
+          if (!tr) { tr = el('div', 'transcript', m.voice.transcript); b.appendChild(tr); }
+          updateHint();
+        });
+        b.appendChild(v);
+      } else {
+        b.appendChild(document.createTextNode(m.text));
+      }
+      if (m.at) b.appendChild(el('span', 'at', m.at));
+      box.appendChild(b);
+    });
+    sc.appendChild(box);
+  }
+
+  function renderAlbum(a, aid) {
+    var sc = $('screen');
+    var alb = a.albums.filter(function (x) { return x.id === aid; })[0];
+    if (!alb) return;
+    sc.appendChild(appBar(alb.title));
+    alb.items.forEach(function (it) {
+      if (it.kind === 'shot') {
+        var card = el('div', 'row');
+        var shot = el('div', 'shot');
+        shot.textContent = (it.lines || []).join('\n');
+        card.appendChild(shot);
+        card.appendChild(el('div', 'cap', it.caption || ''));
+        card.addEventListener('click', function () { bump('photo:' + it.id); });
+        sc.appendChild(card);
+      } else {
+        var ph = el('div', 'ph');
+        ph.style.background = 'linear-gradient(160deg,' + (it.tint || '#2b3440') + ',#0e141d)';
+        ph.style.marginBottom = '8px';
+        ph.textContent = it.caption || '';
+        ph.dataset.photo = it.id;
+        ph.addEventListener('click', function () { bump('photo:' + it.id); });
+        sc.appendChild(ph);
+      }
+    });
+  }
+
+  function renderPin(a) {
+    var sc = $('screen');
+    var box = el('div');
+    box.innerHTML = '<div class="sub">' + esc(a.label) + ' is locked. Four digits.</div>' +
+      '<div class="dots" id="pindots">· · · ·</div><div id="pinmsg" class="sub"></div>';
+    sc.appendChild(box);
+    var pad = el('div', 'pinpad');
+    ['1','2','3','4','5','6','7','8','9','C','0','‹'].forEach(function (k) {
+      var b = el('button', null, k);
+      b.type = 'button';
+      b.dataset.key = k;
+      b.addEventListener('click', function () { pinKey(a, k); });
+      pad.appendChild(b);
+    });
+    sc.appendChild(pad);
+    paintPin();
+  }
+
+  function paintPin() {
+    var d = $('pindots');
+    if (!d) return;
+    d.textContent = S.pin.split('').concat(['·','·','·','·']).slice(0, 4).join(' ');
+  }
+
+  function pinKey(a, k) {
+    if (k === 'C') S.pin = '';
+    else if (k === '‹') S.pin = S.pin.slice(0, -1);
+    else if (S.pin.length < 4) S.pin += k;
+    paintPin();
+    if (S.pin.length === 4) {
+      if (S.pin === String(a.code)) {
+        S.journalOpen = true;
+        S.pin = '';
+        renderApp();
+        return;
+      }
+      var msg = $('pinmsg');
+      if (msg) msg.textContent = 'Not it. The digits are written somewhere on this phone.';
+      var dots = $('pindots');
+      if (dots) {
+        dots.classList.add('shake');
+        setTimeout(function () { dots.classList.remove('shake'); }, 320);
+      }
+      S.pin = '';
+      paintPin();
+      bump('lock:attempt');
+      updateHint();
+    }
+  }
+
+  /* ---------- guide strip ---------- */
+  function currentQ() { return S.c.guide.questions[S.qi]; }
+
+  function paintQuestion() {
+    var q = currentQ();
+    $('qnum').textContent = S.done ? 'done' : (S.qi + 1) + ' / ' + S.c.guide.questions.length;
+    $('qtext').textContent = S.done ? 'You said something.' : q.prompt;
+    $('intro').textContent = S.qi === 0 && !S.done ? S.c.guide.intro : '';
+    $('answer').disabled = S.done;
+    $('send').disabled = S.done;
+  }
+
+  function setFb(kind, text) {
+    var fb = $('fb');
+    fb.className = kind || '';
+    fb.textContent = text || '';
+  }
+
+  function elapsedSecs() { return Math.round((Date.now() - S.startedAt) / 1000); }
+
+  function sessionView() {
+    return {
+      question: S.done ? null : currentQ(),
+      elapsedSecs: elapsedSecs(),
+      opens: S.opened,
+      rejectsByQ: S.rejectsByQ
+    };
+  }
+
+  function updateHint() {
+    if (S.done) {
+      $('hintbtn').disabled = true;
+      $('hintwhy').textContent = '';
+      return;
+    }
+    var q = currentQ();
+    var stalled = L.isStalled(sessionView());
+    var next = L.nextHint(q, S.openedHints);
+    $('hintbtn').disabled = !stalled || !next;
+    $('hintbtn').textContent = next ? 'Show hint ' + (next.index + 1) + ' of 3' : 'No more hints';
+    if (!next) $('hintwhy').textContent = 'that was the last one — you have what the phone has';
+    else if (stalled) $('hintwhy').textContent = 'free · nothing to buy';
+    else $('hintwhy').textContent = 'free — unlocks once you are stuck';
+  }
+
+  function showHint() {
+    var q = currentQ();
+    var next = L.nextHint(q, S.openedHints);
+    if (!next || !L.isStalled(sessionView())) return;
+    S.openedHints.push(q.id + ':' + next.index);
+    $('hintbox').appendChild(el('div', 'hint', next.index + 1 + '. ' + next.text));
+    updateHint();
+  }
+
+  function submit(text) {
+    if (S.done) return;
+    var q = currentQ();
+    var r = L.matchAnswer(q, text);
+    if (r.result === 'accept') {
+      setFb('ok', r.text);
+      $('answer').value = '';
+      if (S.qi < S.c.guide.questions.length - 1) {
+        S.qi++;
+        setTimeout(function () { paintQuestion(); updateHint(); }, 700);
+      } else {
+        finish(text.trim());
+        return;
+      }
+    } else {
+      S.rejectsByQ[q.id] = (S.rejectsByQ[q.id] || 0) + 1;
+      setFb(r.result === 'partial' ? 'partial' : 'bad', r.text);
+    }
+    updateHint();
+  }
+
+  function finish(typed) {
+    S.done = true;
+    paintQuestion();
+    updateHint();
+    clearInterval(window.__tick);
+    var epi = S.c.epilogue;
+    var t = S.c.phone.apps.filter(function (a) { return a.type === 'messages'; })[0]
+      .threads.filter(function (x) { return x.id === 't_nia'; })[0];
+    t.messages.push({ from: 'me', at: 'now', text: typed || 'I saw the roster. That sucks. I\'m not going anywhere.' });
+    epi.lines.forEach(function (line, i) {
+      setTimeout(function () {
+        t.messages.push({ from: 'them', at: 'now', text: line });
+        if (S.app === 'messages' && S.thread === 't_nia') renderApp();
+      }, 600 * (i + 1));
+    });
+    setTimeout(function () {
+      $('closingText').textContent = epi.closing;
+      $('closing').style.display = 'grid';
+    }, 600 * (epi.lines.length + 1));
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    fetch('case.json?v=4')
+      .then(function (r) { if (!r.ok) throw new Error('case.json ' + r.status); return r.json(); })
+      .then(function (c) {
+        var v = L.validateCase(c);
+        if (!v.ok) { setFb('bad', 'case file is not solvable: ' + v.errors.join('; ')); }
+        S.c = c;
+        $('clock').textContent = c.phone.clock || '9:41';
+        $('batt').textContent = c.phone.battery || '';
+        screenHome();
+        paintQuestion();
+        updateHint();
+        window.__tick = setInterval(updateHint, 1000);
+      })
+      .catch(function (err) {
+        setFb('bad', 'Could not load the case file. ' + err.message + ' — serve this folder over http.');
+      });
+
+    $('answerForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var t = $('answer').value;
+      if (!t.trim()) { setFb('short', 'Type an answer first.'); return; }
+      submit(t);
+    });
+    $('hintbtn').addEventListener('click', showHint);
+    $('again').addEventListener('click', function () { location.reload(); });
+
+    // QA handle: real state, real actions, no text scraping.
+    window.__game = {
+      get state() {
+        return {
+          qi: S.qi, done: S.done, app: S.app, thread: S.thread, album: S.album,
+          journalOpen: S.journalOpen, opened: Object.assign({}, S.opened),
+          rejects: Object.assign({}, S.rejectsByQ), hints: S.openedHints.slice(),
+          stalled: S.done ? false : L.isStalled(sessionView()),
+          question: S.done ? null : currentQ().id
+        };
+      },
+      answer: function (t) { submit(String(t)); return this.state; },
+      openApp: openApp,
+      openThread: function (id) { S.app = 'messages'; S.thread = id; renderApp(); return this.state; },
+      openAlbum: function (id) { S.app = 'photos'; S.album = id; renderApp(); return this.state; },
+      unlock: function (code) {
+        var a = appById('journal');
+        S.app = 'journal';
+        S.pin = '';
+        String(code).split('').forEach(function (k) { pinKey(a, k); });
+        renderApp();
+        return this.state;
+      },
+      hint: showHint,
+      elapsed: elapsedSecs
+    };
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
