@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-31.2">
+<meta name="build" content="2026-12-31.3">
 <title>Something's Up — a week of quiet</title>
 <style>
   :root{
@@ -50,6 +50,8 @@
   .row .prev{color:var(--dim);font-size:12px;margin-top:2px}
   .row .when{float:right;color:var(--dim);font-size:11px}
   .casecard .about{color:var(--accent);font-size:11px;margin-top:4px}
+  .casecard .progress{color:var(--dim);font-size:11px;margin-top:4px}
+  .casecard .restart{float:right;background:var(--panel2);border:1px solid var(--line);color:var(--dim);border-radius:8px;font-size:10px;padding:2px 7px;cursor:pointer}
   .shelf{float:right;font-size:11px;padding:3px 8px}
 
   .bubbles{display:flex;flex-direction:column;gap:6px}
@@ -94,6 +96,7 @@
   #answer{flex:1;min-width:0;background:#0b0f16;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 10px;font-size:13px}
   #answer:focus{outline:none;border-color:#3f6f8f}
   #send{background:var(--me);border:0;color:#fff;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;cursor:pointer;flex:none}
+  #answer:disabled,#send:disabled{opacity:.45;cursor:not-allowed}
   #fb{font-size:13px;margin-top:10px;min-height:20px;color:var(--dim)}
   #fb.ok{color:var(--ok)} #fb.partial{color:var(--warn)} #fb.bad{color:var(--bad)} #fb.short{color:var(--warn)}
   #hintrow{display:flex;gap:8px;align-items:center;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
@@ -148,7 +151,7 @@
   <button id="toShelf" type="button">All cases</button>
 </div></div>
 
-<script src="logic.js?v=13"></script>
+<script src="logic.js?v=14"></script>
 <script>
 (function(){
   'use strict';
@@ -169,8 +172,27 @@
     rejectsByQ: {},
     openedHints: [],
     audioEls: {},
+    answers: [],
+    resumed: false,
+    caseId: null,
     startedAt: Date.now()
   };
+
+  // A kid who closes the tab should not lose the case. Progress is per case, on this device only.
+  var LS = 'su:';
+  function saveProgress() {
+    if (!S.c || !S.caseId) return;
+    try {
+      localStorage.setItem(LS + S.caseId, JSON.stringify({
+        qi: S.qi, done: S.done, opened: S.opened, rejectsByQ: S.rejectsByQ,
+        openedHints: S.openedHints, answers: S.answers, elapsed: elapsedSecs(), at: Date.now()
+      }));
+    } catch (e) { /* private mode, no storage — the game still plays */ }
+  }
+  function readProgress(id) {
+    try { return JSON.parse(localStorage.getItem(LS + id) || 'null'); } catch (e) { return null; }
+  }
+  function clearProgress(id) { try { localStorage.removeItem(LS + id); } catch (e) { /* ignore */ } }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (ch) {
@@ -183,7 +205,7 @@
     if (txt != null) n.textContent = txt;
     return n;
   }
-  function bump(id) { S.opened[id] = (S.opened[id] || 0) + 1; }
+  function bump(id) { S.opened[id] = (S.opened[id] || 0) + 1; saveProgress(); }
   function fmtDur(sec) {
     var s = Math.max(0, Math.round(sec || 0));
     return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
@@ -204,6 +226,23 @@
       card.appendChild(el('div', 'prev', entry.subtitle || ''));
       card.appendChild(el('div', 'prev', entry.blurb || ''));
       if (entry.about) card.appendChild(el('div', 'about', entry.about));
+      var saved = readProgress(entry.id);
+      var status = el('div', 'progress');
+      if (saved && saved.done) status.textContent = 'finished — tap to play again';
+      else if (saved) status.textContent = 'in progress · question ' + (Math.min(saved.qi || 0, 2) + 1) + ' of 3';
+      else status.textContent = 'not started';
+      card.appendChild(status);
+      if (saved) {
+        var restart = el('button', 'restart', 'start over');
+        restart.type = 'button';
+        restart.dataset.restart = entry.id;
+        restart.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          clearProgress(entry.id);
+          renderPicker();
+        });
+        status.appendChild(restart);
+      }
       card.addEventListener('click', function () { openCase(entry.id); });
       sc.appendChild(card);
     });
@@ -242,6 +281,18 @@
         S.openedHints = [];
         S.startedAt = Date.now();
         $('hintbox').innerHTML = '';
+        S.answers = {};
+        S.resumed = false;
+        var saved = readProgress(entry.id);
+        if (saved && !saved.done) {
+          S.qi = Math.min(saved.qi || 0, c.guide.questions.length - 1);
+          S.opened = saved.opened || {};
+          S.rejectsByQ = saved.rejectsByQ || {};
+          S.openedHints = saved.openedHints || [];
+          S.answers = saved.answers || {};
+          S.startedAt = Date.now() - ((saved.elapsed || 0) * 1000);
+          S.resumed = true;
+        }
         $('clock').textContent = c.phone.clock || '9:41';
         $('batt').textContent = c.phone.battery || '';
         if (history.replaceState) history.replaceState(null, '', '?case=' + entry.id);
@@ -534,6 +585,7 @@
       if (S.pin === String(a.code)) {
         S.journalOpen = true;
         S.pin = '';
+        saveProgress();
         renderApp();
         return;
       }
@@ -558,7 +610,13 @@
     var q = currentQ();
     $('qnum').textContent = S.done ? 'done' : (S.qi + 1) + ' / ' + S.c.guide.questions.length;
     $('qtext').textContent = S.done ? 'You said something.' : q.prompt;
-    $('intro').textContent = S.qi === 0 && !S.done ? S.c.guide.intro : '';
+    if (S.resumed && !S.done) {
+      $('intro').textContent = 'Picking up where you left off — question ' + (S.qi + 1) + ' of ' +
+        S.c.guide.questions.length + '.';
+      S.resumed = false;
+    } else {
+      $('intro').textContent = S.qi === 0 && !S.done ? S.c.guide.intro : '';
+    }
     $('answer').disabled = S.done;
     $('send').disabled = S.done;
   }
@@ -608,6 +666,7 @@
     S.openedHints.push(q.id + ':' + next.index);
     $('hintbox').appendChild(el('div', 'hint', next.index + 1 + '. ' + next.text));
     updateHint();
+    saveProgress();
   }
 
   function submit(text) {
@@ -616,9 +675,11 @@
     var r = L.matchAnswer(q, text);
     if (r.result === 'accept') {
       setFb('ok', r.text);
+      S.answers[q.id] = text.trim();
       $('answer').value = '';
       if (S.qi < S.c.guide.questions.length - 1) {
         S.qi++;
+        saveProgress();
         setTimeout(function () { paintQuestion(); updateHint(); }, 700);
       } else {
         finish(text.trim());
@@ -627,12 +688,14 @@
     } else {
       S.rejectsByQ[q.id] = (S.rejectsByQ[q.id] || 0) + 1;
       setFb(r.result === 'partial' ? 'partial' : 'bad', r.text);
+      saveProgress();
     }
     updateHint();
   }
 
   function finish(typed) {
     S.done = true;
+    saveProgress();
     paintQuestion();
     updateHint();
     clearInterval(window.__tick);
@@ -702,11 +765,15 @@
           journalOpen: S.journalOpen, opened: Object.assign({}, S.opened),
           rejects: Object.assign({}, S.rejectsByQ), hints: S.openedHints.slice(),
           stalled: S.done ? false : L.isStalled(sessionView()),
-          question: (S.done || !S.c) ? null : currentQ().id
+          question: (S.done || !S.c) ? null : currentQ().id,
+          answers: Object.assign({}, S.answers),
+          saved: S.caseId ? !!readProgress(S.caseId) : false
         };
       },
       answer: function (t) { submit(String(t)); return this.state; },
       picker: renderPicker,
+      reset: function () { if (S.caseId) clearProgress(S.caseId); return this.state; },
+      clearAll: function () { try { localStorage.clear(); } catch (e) { /* ignore */ } return true; },
       openCase: function (id) { return openCase(id); },
       manifest: function () { return S.manifest; },
       dismissIntro: function () { $('openPhone').click(); return this.state; },

@@ -120,6 +120,36 @@ def smoke(page, url, cases):
         page.wait_for_selector(".casecard", timeout=10000)
 
 
+def resume_check(page, url, case):
+    """Half-play a case, reload the page, and expect to be where we left off."""
+    page.goto(url + "?case=nia&nointro=1", wait_until="domcontentloaded")
+    page.evaluate("() => window.__game.clearAll()")
+    page.goto(url + "?case=nia&nointro=1", wait_until="domcontentloaded")
+    page.wait_for_selector(".tile", timeout=15000)
+    page.fill("#answer", case["tests"]["q1"]["accept"][0])
+    page.click("#send")
+    page.wait_for_timeout(1200)
+    before = page.evaluate("() => window.__game.state")
+    if before.get("qi") != 1:
+        fail("resume check could not advance the first question (qi=%s)" % before.get("qi"))
+        return
+    page.reload(wait_until="domcontentloaded")
+    page.wait_for_selector(".tile", timeout=15000)
+    after = page.evaluate("() => window.__game.state")
+    if after.get("qi") != 1:
+        fail("progress did not survive a reload: question %s, expected 2" % (after.get("qi") + 1))
+    else:
+        intro = page.evaluate("() => document.getElementById('intro').textContent")
+        print("resume: question %s after a reload (%s)" % (after.get("qi") + 1, intro[:40]))
+    # the shelf should say so too
+    page.evaluate("() => window.__game.picker()")
+    page.wait_for_selector(".casecard", timeout=10000)
+    text = page.evaluate("() => document.querySelectorAll('.casecard')[0].textContent")
+    if "in progress" not in text:
+        fail("shelf card does not show the case as in progress: %r" % text[:80])
+    page.evaluate("() => window.__game.clearAll()")
+
+
 def shots(pw, url, out_dir, settle):
     for name, width, height, dsf, touch in VIEWS:
         browser = pw.chromium.launch()
@@ -176,6 +206,7 @@ def main():
         try:
             page = browser.new_page(viewport={"width": 1200, "height": 900})
             smoke(page, args.url, cases)
+            resume_check(page, args.url, cases[0][1])
         finally:
             browser.close()
         shots(pw, args.url, out_dir, args.settle)
