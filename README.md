@@ -20,7 +20,9 @@ reused is the *shape*: an explorable phone, a guide that asks short questions, a
 - `logic.js` — pure rules: answer matching, the hint ladder, the stall test, case + shelf validation,
   the clue resolver. No DOM. Runs in Node (`module.exports`) and in the page (`window.Logic`).
 - `assets/` — the four photos and the one voice note the cases point at (`nia_voice.mp3`, US child
-  voice via `edge-tts`).
+  voice via `edge-tts`). **320 KB in total**, and `node test.js` fails if the folder passes 400 KB or
+  any single file passes 200 KB: this is played on school wifi. Resize new art to 1024 px and
+  `ffmpeg -i in.jpg -vf scale=1024:-2 -q:v 6 out.jpg` before adding it.
 - `test.js` — `node test.js`. 156 tests over the rules, the shelf, both cases, the assets on disk,
   and each case's own battery of phrasings.
 - `qa/live_smoke.py` — drives the **deployed** site through every case in a real browser and writes
