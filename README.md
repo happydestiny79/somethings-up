@@ -30,6 +30,14 @@ reused is the *shape*: an explorable phone, a guide that asks short questions, a
   screenshots. CI evidence, not a local check.
 - `deploy.sh` — one-command redeploy (`deploy su "message"`).
 
+## When the wifi drops
+
+If the shelf or a case file cannot be fetched, the player gets a card instead of a stuck screen:
+*"It needs the signal for a second to load the case. Check the wifi and try again."* with **Try
+again**, which re-runs just the fetch. Loading is its own function (`loadShelf()`) for that reason —
+`boot()` wires listeners and must not be re-entered. The live smoke run aborts the `cases.json`
+request to check both halves: the message appears, and **Try again** recovers.
+
 ## If the player freezes
 
 Twenty seconds on an untouched phone and the guide strip says the one thing an adult would say:
