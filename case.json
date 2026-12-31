@@ -19,6 +19,19 @@
           "didn't make the roster",
           "not on the team",
           "off the team",
+          "coach cut",
+          "cut her",
+          "lost her spot",
+          "kicked off",
+          "took her off",
+          "off the roster",
+          "not on the list",
+          "isnt on the list",
+          "removed from the roster",
+          "didn't get picked",
+          "did not get picked",
+          "not picked",
+          "make the cut",
           ["roster", "cut"]
         ],
         "reject": [
@@ -57,6 +70,15 @@
           "ashamed",
           "humiliat",
           "too proud",
+          "too embarrassed",
+          ["too", "embarrass"],
+          "scared of what",
+          "worried what",
+          "felt stupid",
+          "felt dumb",
+          ["thought", "laugh"],
+          "pity",
+          "feel sorry",
           ["didn't want", "know"],
           ["did not want", "know"],
           ["didn't want", "know"],
@@ -119,7 +141,18 @@
           "talk about it",
           "whenever you want",
           "i'm not going anywhere",
-          "im not going anywhere"
+          "im not going anywhere",
+          "what can i do",
+          "can i help",
+          "unfair",
+          "check on her",
+          "shes ok",
+          "she is ok",
+          "ask her",
+          "text her",
+          "tell her",
+          "you matter",
+          "we miss you"
         ],
         "reject": [
           {
@@ -188,7 +221,8 @@
                 "from": "them",
                 "at": "Tue 11:41",
                 "voice": {
-                  "seconds": 9,
+                  "src": "assets/nia_voice.mp3",
+                  "seconds": 3,
                   "transcript": "...it's fine. honestly. don't worry about it."
                 }
               },

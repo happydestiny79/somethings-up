@@ -46,18 +46,19 @@
     return !!item && has(hay, item);
   }
 
-  // accept -> reject (named, so a bad idea gets its own answer) -> partial -> default reject.
+  // A named reject wins over a right-sounding phrase first: "I'd tell her nothing at all" contains
+  // "tell her", but it is the one answer the game is against. Then accept -> partial -> default.
   function matchAnswer(q, text) {
     var hay = norm(text);
     if (!hay || hay.split(' ').length < MIN_WORDS) {
       return { result: 'short', text: 'Say it in a few words. One word is not an answer.' };
     }
     var i;
-    for (i = 0; i < (q.accept || []).length; i++) {
-      if (itemMatches(hay, q.accept[i])) return { result: 'accept', text: q.acceptText || 'Yes.' };
-    }
     for (i = 0; i < (q.reject || []).length; i++) {
       if (anyMatches(hay, q.reject[i].contains)) return { result: 'reject', text: q.reject[i].text };
+    }
+    for (i = 0; i < (q.accept || []).length; i++) {
+      if (itemMatches(hay, q.accept[i])) return { result: 'accept', text: q.acceptText || 'Yes.' };
     }
     for (i = 0; i < (q.partial || []).length; i++) {
       if (anyMatches(hay, q.partial[i].contains)) return { result: 'partial', text: q.partial[i].text };

@@ -50,6 +50,9 @@ walk.forEach(function (w, i) {
 ok('q3 refuses "nothing"', /whole week of nothing/.test(L.matchAnswer(q3, 'i say nothing at all').text));
 ok('q3 refuses "leave her alone"', /Space is not wrong/.test(L.matchAnswer(q3, 'i should leave her alone').text));
 ok('q2 refuses guilt', /deleted a message, not a friendship/.test(L.matchAnswer(q2, 'she hates me').text));
+ok('a contradiction still loses', L.matchAnswer(q3, "i'd tell her nothing at all").result === 'reject');
+ok('and so does pushing it to Dev', L.matchAnswer(q3, "i'd ask dev to sort it out").result === 'reject');
+ok('a real offer still wins', L.matchAnswer(q3, "i'd text her that i'm here").result === 'accept');
 
 /* 5. hint ladder */
 ok('no hints before a stall', L.isStalled({ question: q1, elapsedSecs: 300, opens: {}, rejectsByStage: {} }) === false);
@@ -89,6 +92,20 @@ CASE.phone.apps.filter(function (a) { return a.type === 'photos'; }).forEach(fun
 });
 ok('at least two real photos are wired', photoCount >= 2, 'found ' + photoCount);
 
+/* 8b. a voice note that claims audio must ship the audio */
+var voiceCount = 0;
+CASE.phone.apps.filter(function (a) { return a.type === 'messages'; }).forEach(function (a) {
+  a.threads.forEach(function (th) {
+    th.messages.forEach(function (m) {
+      if (!m.voice || !m.voice.src) return;
+      voiceCount++;
+      ok('voice file exists: ' + m.voice.src, fs.existsSync(path.join(__dirname, m.voice.src)));
+      ok('voice note keeps its transcript', !!m.voice.transcript);
+    });
+  });
+});
+ok('the Nia voice note is real audio', voiceCount >= 1, 'found ' + voiceCount);
+
 /* 9. a broken case is caught, not shipped */
 var broken = JSON.parse(JSON.stringify(CASE));
 broken.guide.questions[0].accept = [];
@@ -102,6 +119,58 @@ ok('short hint ladder is caught', L.validateCase(broken3).ok === false);
 
 /* 10. determinism: same input, same verdict */
 eq('matching is deterministic', L.matchAnswer(q2, 'she was embarrassed').result, L.matchAnswer(q2, 'SHE WAS EMBARRASSED!!').result);
+
+
+/* 11. a battery of plausible answers, in kid words — the brief's rule: a single exact
+   string is how a right idea gets marked wrong. Every one of these must be accepted. */
+var BATTERY = [
+  [q1, 'she got cut from the team'],
+  [q1, "she didn't make the roster"],
+  [q1, "she's not on the team anymore"],
+  [q1, 'coach cut her'],
+  [q1, 'she was off the team'],
+  [q1, 'she lost her spot'],
+  [q1, 'she got kicked off'],
+  [q1, "she isn't on the list"],
+  [q1, 'track cut her'],
+  [q1, "she didn't get picked"],
+  [q1, 'she was removed from the roster'],
+  [q2, 'she was embarrassed'],
+  [q2, 'she felt ashamed'],
+  [q2, "she didn't want anyone to know"],
+  [q2, "she didn't want us to know"],
+  [q2, 'it was humiliating'],
+  [q2, "she couldn't say it"],
+  [q2, 'it was too hard to say'],
+  [q2, 'she was scared to say it'],
+  [q2, 'it would have hurt to say'],
+  [q2, 'she was too proud'],
+  [q2, "she thought we'd laugh"],
+  [q3, 'i saw the roster, that sucks'],
+  [q3, 'are you ok'],
+  [q3, 'how are you doing'],
+  [q3, "i'm here if you want to talk"],
+  [q3, "you don't have to talk about it"],
+  [q3, 'want to come over and hang out'],
+  [q3, "i noticed you've been quiet"],
+  [q3, "i'm sorry that happened"],
+  [q3, 'what can i do'],
+  [q3, 'do you want to talk about it'],
+  [q3, "i'm not going anywhere"],
+  [q3, "that's really unfair"]
+];
+var misses = [];
+BATTERY.forEach(function (row) {
+  var got = L.matchAnswer(row[0], row[1]).result;
+  if (got !== 'accept') misses.push(row[0].id + ': "' + row[1] + '" -> ' + got);
+});
+ok('battery of ' + BATTERY.length + ' kid phrasings all read as right', misses.length === 0, misses.join(' | '));
+
+/* 12. every reject still sends the player somewhere */
+Q.forEach(function (q) {
+  var r = L.matchAnswer(q, 'zzz nothing matches this zzz');
+  ok(q.id + ': a dead answer still gets a real reply', r.text.length > 30);
+});
 
 console.log(fail ? 'FAILURES:\n  ' + failures.join('\n  ') : '');
 console.log((pass) + '/' + (pass + fail) + ' tests passed');

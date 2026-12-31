@@ -59,6 +59,7 @@
   .voice:hover{border-color:#41506a}
   .voice .play{width:22px;height:22px;border-radius:99px;background:var(--accent);color:#06251c;display:grid;place-items:center;font-size:10px;font-weight:700}
   .voice .wig{flex:1;height:14px;background:repeating-linear-gradient(90deg,#46587a 0 2px,transparent 2px 4px);opacity:.7}
+  .voice .dur{font-size:11px;color:#aab8c8;font-variant-numeric:tabular-nums}
   .voice .rep{font-size:10px;color:var(--dim)}
   .transcript{margin-top:6px;color:var(--accent);font-size:12px}
 
@@ -98,11 +99,11 @@
   #hintwhy{color:var(--dim);font-size:11px}
   #hintbox{margin-top:8px;display:flex;flex-direction:column;gap:6px}
   .hint{background:#101827;border-left:2px solid var(--accent);border-radius:0 8px 8px 0;padding:7px 9px;font-size:12px;color:#c7d6e6}
-  #closing{position:fixed;inset:0;background:rgba(6,9,14,.88);display:none;place-items:center;padding:20px;z-index:9}
-  #closing .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:420px;text-align:center}
-  #closing h2{margin:0 0 8px;font-size:17px}
-  #closing p{color:var(--dim);font-size:13px}
-  #closing button{background:var(--accent);color:#06251c;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;margin-top:8px}
+  #start,#closing{position:fixed;inset:0;background:rgba(6,9,14,.88);display:none;place-items:center;padding:20px;z-index:9}
+  #start .card,#closing .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:420px;text-align:center}
+  #start h2,#closing h2{margin:0 0 8px;font-size:17px}
+  #start p,#closing p{color:var(--dim);font-size:13px}
+  #start button,#closing button{background:var(--accent);color:#06251c;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;margin-top:8px}
 </style>
 </head>
 <body>
@@ -129,13 +130,20 @@
   </div>
 </div>
 
+<div id="start"><div class="card">
+  <h2>Something's Up</h2>
+  <p>Sam's phone. Nia has been quiet for a week.</p>
+  <p>Read what is on the phone, then answer three questions in your own words. There is no timer, and being wrong costs nothing — hints are free and there is nothing to buy.</p>
+  <button id="openPhone" type="button">Open the phone</button>
+</div></div>
+
 <div id="closing"><div class="card">
   <h2>You said something.</h2>
   <p id="closingText"></p>
   <button id="again" type="button">Read it again</button>
 </div></div>
 
-<script src="logic.js?v=5"></script>
+<script src="logic.js?v=8"></script>
 <script>
 (function(){
   'use strict';
@@ -153,6 +161,7 @@
     opened: {},
     rejectsByQ: {},
     openedHints: [],
+    audioEls: {},
     startedAt: Date.now()
   };
 
@@ -168,6 +177,10 @@
     return n;
   }
   function bump(id) { S.opened[id] = (S.opened[id] || 0) + 1; }
+  function fmtDur(sec) {
+    var s = Math.max(0, Math.round(sec || 0));
+    return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+  }
 
   /* ---------- phone screens ---------- */
   function screenHome() {
@@ -304,18 +317,59 @@
         var key = 'voice:' + tid + ':' + i;
         var v = el('div', 'voice');
         v.dataset.voice = key;
-        v.appendChild(el('div', 'play', '▶'));
-        v.appendChild(el('div', 'wig'));
-        v.appendChild(el('div', null, '0:0' + Math.min(9, m.voice.seconds)));
+        var playBtn = el('div', 'play', '\u25B6');
+        var dur = el('div', 'dur', fmtDur(m.voice.seconds || 0));
         var rep = el('div', 'rep', 'played ' + (S.opened[key] || 0) + '×');
+        v.appendChild(playBtn);
+        v.appendChild(el('div', 'wig'));
+        v.appendChild(dur);
         v.appendChild(rep);
+
+        var reveal = function () {
+          var tr = b.querySelector('.transcript');
+          if (!tr) b.appendChild(el('div', 'transcript', m.voice.transcript));
+        };
+        var audio = null;
+        if (m.voice.src) {
+          audio = new Audio(m.voice.src);
+          audio.preload = 'metadata';
+          audio.addEventListener('loadedmetadata', function () {
+            if (isFinite(audio.duration) && audio.duration > 0) dur.textContent = fmtDur(audio.duration);
+          });
+          audio.addEventListener('play', function () {
+            playBtn.textContent = '\u275A\u275A';
+            reveal();
+            if (audio.currentTime === 0) {
+              bump(key);
+              rep.textContent = 'played ' + S.opened[key] + '×';
+              updateHint();
+            }
+          });
+          audio.addEventListener('pause', function () { playBtn.textContent = '\u25B6'; });
+          audio.addEventListener('ended', function () { playBtn.textContent = '\u25B6'; audio.currentTime = 0; });
+          audio.addEventListener('timeupdate', function () {
+            if (audio.duration && audio.currentTime >= audio.duration - 0.05) playBtn.textContent = '\u25B6';
+          });
+          audio.addEventListener('error', function () { playBtn.textContent = '\u25B6'; v.classList.add('broken'); rep.textContent = 'audio missing'; });
+          S.audioEls[key] = audio;
+        }
         v.addEventListener('click', function (ev) {
           ev.stopPropagation();
-          bump(key);
-          rep.textContent = 'played ' + S.opened[key] + '×';
-          var tr = b.querySelector('.transcript');
-          if (!tr) { tr = el('div', 'transcript', m.voice.transcript); b.appendChild(tr); }
-          updateHint();
+          if (!audio) {
+            bump(key);
+            rep.textContent = 'played ' + S.opened[key] + '×';
+            reveal();
+            updateHint();
+            return;
+          }
+          if (audio.paused) {
+            if (S.audio && S.audio !== audio) { S.audio.pause(); S.audio.currentTime = 0; }
+            S.audio = audio;
+            var p = audio.play();
+            if (p && p.catch) p.catch(function () { playBtn.textContent = '\u25B6'; });
+          } else {
+            audio.pause();
+          }
         });
         b.appendChild(v);
       } else {
@@ -513,7 +567,7 @@
 
   /* ---------- boot ---------- */
   function boot() {
-    fetch('case.json?v=5')
+    fetch('case.json?v=8')
       .then(function (r) { if (!r.ok) throw new Error('case.json ' + r.status); return r.json(); })
       .then(function (c) {
         var v = L.validateCase(c);
@@ -537,6 +591,13 @@
       submit(t);
     });
     $('hintbtn').addEventListener('click', showHint);
+    if (location.search.indexOf('nointro') === -1 && !sessionStorage.getItem('su_started')) {
+      $('start').style.display = 'grid';
+    }
+    $('openPhone').addEventListener('click', function () {
+      $('start').style.display = 'none';
+      sessionStorage.setItem('su_started', '1');
+    });
     $('again').addEventListener('click', function () { location.reload(); });
 
     // QA handle: real state, real actions, no text scraping.
@@ -551,6 +612,8 @@
         };
       },
       answer: function (t) { submit(String(t)); return this.state; },
+      dismissIntro: function () { $('openPhone').click(); return this.state; },
+      introShowing: function () { return getComputedStyle($('start')).display !== 'none'; },
       openApp: openApp,
       openThread: function (id) { S.app = 'messages'; S.thread = id; renderApp(); return this.state; },
       openAlbum: function (id) { S.app = 'photos'; S.album = id; renderApp(); return this.state; },
@@ -563,7 +626,12 @@
         return this.state;
       },
       hint: showHint,
-      elapsed: elapsedSecs
+      elapsed: elapsedSecs,
+      voice: function (key) {
+        var a = S.audioEls[key || 'voice:t_nia:8'];
+        if (!a) return null;
+        return { src: a.getAttribute('src'), currentTime: +a.currentTime.toFixed(2), duration: +(a.duration || 0).toFixed(2), paused: a.paused, ended: a.ended, error: a.error ? a.error.code : null };
+      }
     };
   }
 

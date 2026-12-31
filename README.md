@@ -16,9 +16,9 @@ reused is the *shape*: an explorable phone, a guide that asks short questions, a
   the story. Swap this file and the game is a different game.
 - `logic.js` — pure rules: answer matching, the hint ladder, the stall test, case validation.
   No DOM. Runs in Node (`module.exports`) and in the page (`window.Logic`).
-- `assets/` — the two photos the case points at (`ph1.jpg`, `ph2.jpg`).
-- `test.js` — `node test.js`. 47 tests over the rules, over `case.json`, and over the assets it
-  points at.
+- `assets/` — the two photos (`ph1.jpg`, `ph2.jpg`) and the voice note (`nia_voice.mp3`).
+- `test.js` — `node test.js`. 57 tests over the rules, over `case.json`, over the assets it points
+  at, and a battery of 34 phrasings a kid might actually type.
 - `deploy.sh` — one-command redeploy (`deploy somethings-up "message"`).
 
 ## Run it
@@ -40,8 +40,14 @@ those substrings must appear), `partial[]`, `reject[]`, and exactly 3 `hints`.
 4-digit `code` and a `clue` (`notes/<id>`); the code must be written inside the clue, and
 `Logic.validateCase` fails the build if it is not.
 
+A photo item carries `src` + `alt`; a voice message carries `voice.src` + `voice.transcript`, and
+the UI reads the real duration out of the audio metadata rather than trusting the file's number.
+
 Renderer rules: an unknown app `type` is skipped, a question with an empty `accept` list cannot
-be solved, and the third hint stays hidden until the first two have been opened.
+be solved, and the third hint stays hidden until the first two have been opened. A **named reject
+beats a right-sounding phrase** ("I'd tell her nothing at all" contains "tell her" and still loses),
+then accept, then partial, then the default nudge. Every way out of a wrong answer says something
+useful — tested, because a dead end is worse than a wrong guess.
 
 ## The ask-timing rule, implemented rather than sold
 
@@ -52,12 +58,14 @@ IAP, no ad, and nothing to buy. The offer appears with the price of nothing.
 Falsifiers: if our own players want help in the first minute, if early and late offers convert the
 same, or if the "stall" is our parser refusing a right answer. The last one is real — the accept
 lists here are deliberately generous and are tested with plausible phrasings, because a single
-exact string is how a right idea gets marked wrong.
+exact string is how a right idea gets marked wrong. The first run of that battery missed 10 of 34
+("coach cut her", "she lost her spot", "she thought we'd laugh", "what can i do"); the lists were
+extended until all 34 read as right.
 
 ## Verified (headless probes, 2026-12-30)
 
-- `node test.js` → 42/42, including that `case.json` validates and that the journal code is
-  stated in its own clue.
+- `node test.js` → 57/57, including that `case.json` validates, that the journal code is stated
+  in its own clue, that every referenced asset is on disk, and that 34 kid phrasings read right.
 - Live browser: boot, all 5 apps, thread bubbles, voice note replay counter (3 replays) and its
   transcript, deleted-album screenshot, wrong lock code, unlock with the clue code.
 - Hint gate: disabled at 35 s with 2 rejects, enabled at 65 s, ladder reveals 1 → 2 → 3, then
@@ -67,11 +75,18 @@ exact string is how a right idea gets marked wrong.
 - Mobile 390×844: no horizontal overflow, no control outside the viewport, real click registers.
 - Photos: both files load at 1024×1024, render at 154 px in the 2-up grid, and the case file is
   tested against the disk — a missing photo or a missing `alt` fails `node test.js`.
+- Start card: shows on a fresh load, and a real tap at 390x844 dismisses it and makes the phone usable.
+- Voice row: click plays, the icon flips to pause, the transcript appears, "played 1x" ticks, and the
+  duration label falls back to the case file when metadata is unavailable.
 
 ## Not verified
 
 - No human has played it. A kid should be the one to say whether question 3 feels fair.
-- No audio file: the voice note is a UI row with a transcript, not a real recording.
+- **The audio has never been heard.** The file is valid (`ffprobe`: 3.24 s, 128 kbps, mono) and the
+  row works, but this headless browser never leaves `readyState 0` for either mp3 or wav — its media
+  pipeline has no output device, so playback cannot be verified here. Whoever tests should play it
+  and judge the voice; if it sounds wrong for a 12-year-old, switch the TTS voice (the config already
+  carries `edge: en-US-AriaNeural` as an alternative to the xAI default) and re-run `deploy su`.
 - The two photos are generated in-house (the Cursor-first art rule was retired 2026-12-30), and
   they show objects, not people: one dropped shoe and a gym bag on a scuffed floor, and three pairs
   of sneakers on a sunny curb for "the three of us". No faces, so no uncanny kid likenesses in a
