@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="build" content="2026-12-31.2">
 <title>Something's Up — a week of quiet</title>
 <style>
   :root{
@@ -106,6 +107,7 @@
   #start h2,#closing h2{margin:0 0 8px;font-size:17px}
   #start p,#closing p{color:var(--dim);font-size:13px}
   #start button,#closing button{background:var(--accent);color:#06251c;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;margin-top:8px}
+  #closing #toShelf{background:var(--panel2);color:var(--ink);border:1px solid var(--line);margin-left:8px}
 </style>
 </head>
 <body>
@@ -143,9 +145,10 @@
   <h2>You said something.</h2>
   <p id="closingText"></p>
   <button id="again" type="button">Read it again</button>
+  <button id="toShelf" type="button">All cases</button>
 </div></div>
 
-<script src="logic.js?v=12"></script>
+<script src="logic.js?v=13"></script>
 <script>
 (function(){
   'use strict';
@@ -685,6 +688,10 @@
       sessionStorage.setItem('su_started', '1');
     });
     $('again').addEventListener('click', function () { location.href = S.caseId ? ('?case=' + S.caseId) : './'; });
+    $('toShelf').addEventListener('click', function () {
+      $('closing').style.display = 'none';
+      renderPicker();
+    });
 
     // QA handle: real state, real actions, no text scraping.
     window.__game = {

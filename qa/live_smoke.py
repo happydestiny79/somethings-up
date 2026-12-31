@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Smoke the deployed site in a real browser, then save two screenshots.
+
+This is the CI evidence job: it runs against the *live* URL (never localhost, never a
+branch preview), drives every case to its ending through the page's own QA handle, and
+writes qa/out/<view>.png for the phone and desktop viewports. A shot under MIN_BYTES is
+treated as a failure, not attached as if it were evidence.
+
+Usage:
+  python3 qa/live_smoke.py --url https://owner.github.io/repo/ [--build 2026-12-31.1]
+                          [--out qa/out] [--settle 2.5] [--timeout 300]
+"""
+import argparse
+import json
+import pathlib
+import sys
+import time
+import urllib.request
+
+from playwright.sync_api import sync_playwright
+
+# view name, width, height, device scale factor, touch
+VIEWS = [
+    ("phone", 390, 844, 2, True),
+    ("desktop", 1440, 900, 1, False),
+]
+MIN_BYTES = 20_000
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+problems = []
+
+
+def fail(msg):
+    problems.append(msg)
+    print("FAIL: " + msg)
+
+
+def load_cases():
+    shelf = json.loads((ROOT / "cases.json").read_text())
+    out = []
+    for entry in shelf["cases"]:
+        case = json.loads((ROOT / "cases" / entry["file"]).read_text())
+        out.append((entry, case))
+    return out
+
+
+def wait_for_build(url, marker, timeout):
+    """Pages serves file by file, so wait until the deployed page is the build we just merged."""
+    deadline = time.time() + timeout
+    last = "not fetched yet"
+    while time.time() < deadline:
+        try:
+            html = urllib.request.urlopen(url.rstrip("/") + "/index.html", timeout=15).read().decode()
+            if marker in html:
+                print("deploy: build marker %s is live" % marker)
+                return True
+            last = "index.html is still an older build"
+        except Exception as exc:  # noqa: BLE001 - the reason matters in the log
+            last = "%s: %s" % (type(exc).__name__, exc)
+        time.sleep(5)
+    fail("deploy never served %s (%s)" % (marker, last))
+    return False
+
+
+def smoke(page, url, cases):
+    """One real pass of every case, in the wording each case file says must be accepted."""
+    page.goto(url + "?nointro=1", wait_until="domcontentloaded")
+    page.set_default_timeout(20000)
+    page.wait_for_function("() => !!window.__game", timeout=20000)
+    page.wait_for_selector(".casecard", timeout=15000)
+
+    shelf = page.evaluate("() => window.__game.manifest().cases.length")
+    cards = page.evaluate("() => document.querySelectorAll('.casecard').length")
+    if not shelf == cards == len(cases):
+        fail("shelf shows %s cards for %s cases, expected %s" % (cards, shelf, len(cases)))
+    else:
+        print("shelf: %s cases rendered" % cards)
+
+    for entry, case in cases:
+        cid = entry["id"]
+        loaded = page.evaluate(
+            "(id) => window.__game.openCase(id).then(() => window.__game.state.case)", cid
+        )
+        if loaded != case["id"]:
+            fail("case %s did not load (got %s)" % (cid, loaded))
+            continue
+        page.wait_for_selector(".tile", timeout=10000)
+
+        apps = len(case["phone"]["apps"])
+        tiles = page.evaluate("() => document.querySelectorAll('.tile').length")
+        if tiles != apps:
+            fail("case %s renders %s apps, the file has %s" % (cid, tiles, apps))
+
+        for q in case["guide"]["questions"]:
+            answer = case["tests"][q["id"]]["accept"][0]
+            page.fill("#answer", answer)
+            page.click("#send")
+            page.wait_for_timeout(450)
+            fb = page.evaluate("() => document.getElementById('fb').className")
+            if fb != "ok":
+                fail("case %s %s rejected its own phrasing %r (fb=%s)" % (cid, q["id"], answer, fb))
+            page.wait_for_timeout(450)
+
+        state = page.evaluate("() => window.__game.state")
+        if not state.get("done"):
+            fail("case %s never reached the ending" % cid)
+        else:
+            try:
+                page.wait_for_function(
+                    "() => document.getElementById('closing').style.display === 'grid'"
+                    " && document.getElementById('closingText').textContent.length > 20",
+                    timeout=15000,
+                )
+                closing = page.evaluate("() => document.getElementById('closingText').textContent")
+                print("case %s: solved end to end -> %r" % (cid, closing[:60]))
+            except Exception:  # noqa: BLE001
+                fail("case %s reached done but the closing card never showed its line" % cid)
+        # leave by the real door a player uses, not the QA handle
+        page.click("#toShelf")
+        page.wait_for_selector(".casecard", timeout=10000)
+
+
+def shots(pw, url, out_dir, settle):
+    for name, width, height, dsf, touch in VIEWS:
+        browser = pw.chromium.launch()
+        try:
+            ctx = browser.new_context(
+                viewport={"width": width, "height": height},
+                device_scale_factor=dsf,
+                has_touch=touch,
+                is_mobile=touch,
+            )
+            page = ctx.new_page()
+            page.goto(url + "?case=nia&nointro=1", wait_until="domcontentloaded")
+            page.wait_for_function("() => !!window.__game && !!window.__game.state.case", timeout=20000)
+            page.wait_for_selector(".tile", timeout=15000)
+            page.wait_for_timeout(int(settle * 1000))  # let the photos paint
+            path = out_dir / ("%s.png" % name)
+            page.screenshot(path=str(path), timeout=90000)
+            size = path.stat().st_size
+            if size < MIN_BYTES:
+                fail("%s shot is %s bytes (< %s) - that is a blank frame, not evidence" % (name, size, MIN_BYTES))
+            else:
+                print("%s shot: %s bytes at %sx%s" % (name, size, width, height))
+        finally:
+            browser.close()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--url", required=True)
+    ap.add_argument("--build", default=None, help="build marker that must be live before shooting")
+    ap.add_argument("--out", default="qa/out")
+    ap.add_argument("--settle", type=float, default=2.5)
+    ap.add_argument("--timeout", type=int, default=300)
+    args = ap.parse_args()
+
+    if "localhost" in args.url or "127.0.0.1" in args.url:
+        print("note: localhost is for a local dry run only - the gate needs the live URL")
+
+    out_dir = ROOT / args.out
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cases = load_cases()
+
+    deployed = True
+    if args.build and "127.0.0.1" not in args.url and "localhost" not in args.url:
+        deployed = wait_for_build(args.url, args.build, args.timeout)
+
+    if not deployed:
+        # testing or shooting the previous build is worse than doing nothing: it looks like evidence
+        print("stopping: the deploy under test is not live yet")
+        return 1
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        try:
+            page = browser.new_page(viewport={"width": 1200, "height": 900})
+            smoke(page, args.url, cases)
+        finally:
+            browser.close()
+        shots(pw, args.url, out_dir, args.settle)
+
+    print("\n" + ("%s problem(s)" % len(problems) if problems else "all checks passed"))
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
