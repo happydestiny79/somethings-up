@@ -86,3 +86,6 @@ live URL. The single `Ready for playtest` issue is [#17](https://github.com/happ
 - No Grok PR yet; merge only when checks are green (unchanged).
 
 - 00:36 EST — Grok lane #11 closed: live smoke + two-viewport screenshot CI landed in merged PR #3 (3066c25b); no open PR.
+
+## Overnight close — 2026-12-31
+- 07:17 EST — overnight merge loop completed with 0 merges / 0 held; no open PRs. #11 closed; #17 is the single ready issue.
