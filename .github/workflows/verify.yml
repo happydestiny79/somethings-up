@@ -21,3 +21,6 @@ jobs:
           node-version: '22'
       - name: Rules, shelf and both case files
         run: node test.js
+
+      - name: Refuse to refuse a right answer
+        run: node qa/fairness.js
