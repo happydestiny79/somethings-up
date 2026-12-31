@@ -1,6 +1,6 @@
 # Status — Something's Up (phone-diegetic case game)
 
-_Updated: 2026-12-31 (04:45) by Hermes (Zimmy), overnight run_
+_Updated: 2026-12-31 (05:40 UTC) by Hermes (Zimmy), second overnight pass (playtest still pending)_
 
 ## Live URL
 
@@ -28,15 +28,15 @@ _Updated: 2026-12-31 (04:45) by Hermes (Zimmy), overnight run_
 - **A nudge if the player freezes** — 20 s on an untouched phone and the strip says "there's no
   order — open anything", then goes quiet as soon as they open something.
 - **320 KB of assets in total** — the whole game loads on school wifi. Budget enforced by the suite.
-- Two cases, both finishable, both with an ending recap of the player's own words.
-- Not playable yet: a third case, and no audio confirmed by ear (see Known bugs).
+- Not playable yet: a third case (needs new art, so it waits for a go-ahead), and no audio confirmed
+  by ear (see Known bugs).
 
 ## Test results
 
 - Suite: `node test.js` — **180 passed / 0 failed** (Node v22.22.2, green in CI since PR #1)
 - Screenshots: `live.yml` uploads `shots` after each merge — phone 390×844 @2x (137 KB) and desktop
   1440×900 (126 KB). A frame under 20 KB fails the run instead of being attached as a pass.
-  Latest run: https://github.com/happydestiny79/somethings-up/actions/runs/52903350780
+  Latest green live run on `main` is listed in the repo's Actions tab; each one plays the whole game.
 - The live job also plays the game: both cases solved end to end on the live URL, a resume check
   (half-play, reload, expect question 2 back) and a keyboard-only check (Tab, Enter, type, Enter)
 - Fairness: `node qa/fairness.js` — **594/594 shipped phrasings accepted however they are typed**
@@ -45,6 +45,9 @@ _Updated: 2026-12-31 (04:45) by Hermes (Zimmy), overnight run_
   test), silent once the player opens something
 - Hint gate: checked in the live run with a real clock — nothing at the start, nothing at ~5 s with
   two wrong tries, offered after 60 s of stall, ladder 1 → 2 → 3, then "No more hints"
+- Offline: the live run aborts the shelf request, expects the message card, then expects *Try again*
+  to recover
+- Nudge: nothing at first, offered after idling, silent once the player opens something
 - Device: not device-tested yet
 
 ## Known bugs
@@ -65,8 +68,9 @@ whether question 3 feels unfair.
 
 ## Next step
 
-Play it on a device and judge the voice. A third case needs new art, so it waits for a go-ahead
-rather than being generated overnight.
+**Playtest.** `PLAYTEST.md` is the sheet; the two questions only a human can answer are whether the
+voice note sounds like a 12-year-old and whether question 3 feels unfair. After that: a third case
+(needs new art) or whatever the playtest says is wrong.
 
 Ready gate: **not met**. Live URL loads and the full loop is playable, but no check ran on pull
 requests until this PR and the screenshot artifacts do not exist yet. Name it in `STATUS.md` rather
