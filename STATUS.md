@@ -55,6 +55,12 @@ _Updated: 2026-12-31 (04:45) by Hermes (Zimmy), overnight run_
 - Two rough edges, neither player-facing: the *start over* button sits inside a clickable case card
   (not ideal for a screen reader), and `ph2.jpg` is 137 KB because the concrete carries detail.
 
+## Playtest
+
+`PLAYTEST.md` is the sheet: do not explain the phone, write down what the kid says out loud, then
+watch whether the game accepts it. The two things only a human can answer are the voice note and
+whether question 3 feels unfair.
+
 ## Next step
 
 Play it on a device and judge the voice. A third case needs new art, so it waits for a go-ahead
