@@ -4,7 +4,7 @@ The whole world is one phone screen. Rough target 9–13. Two cases, one contain
 
 - **Something's Up** (A week of quiet) — Nia has gone quiet. Her voice note says it's fine. It isn't.
   Noticing what a friend is *not* saying.
-- **The Missing Twenty** (Fete money, Friday) — the fete tin is twenty short and the group chat has
+- **The Missing Twenty** (Fair money, Friday) — the fair's cash box is $20 short and the group chat has
   already blamed someone. Being sure, being wrong, and saying so out loud.
 
 Built from a 2026-12-30 recon brief on `Untraced: Find the Suspect`. No case text, asset, voice
@@ -95,7 +95,7 @@ now ships *inside the case file* so the next case cannot regress it.
   carries `edge: en-US-AriaNeural` as an alternative to the xAI default) and re-run `deploy su`.
   Case two has no voice note at all — text only, deliberately, until the voice question is settled.
 - Photos are generated in-house (the Cursor-first art rule was retired 2026-12-30) and show objects,
-  not people: a dropped shoe and a gym bag, three pairs of sneakers on a curb, a fete table after
+  not people: a dropped shoe and a gym bag, three pairs of sneakers on a curb, a fair booth table after
   everyone left, and a tin with a note under a mug. No faces, so no uncanny AI kid likenesses in a
   game about a kid.
 - Two clues stay DOM text in monospace frames, not generated images: the roster line and the trip

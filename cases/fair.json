@@ -1,10 +1,10 @@
 {
   "id": "fair_twenty",
   "title": "The Missing Twenty",
-  "subtitle": "Fete money, Friday",
+  "subtitle": "Fair money, Friday",
   "player": { "name": "Sam" },
   "guide": {
-    "intro": "The fete tin came up twenty short. The group chat has already decided who did it. Everything else is on the phone.",
+    "intro": "The fair's cash box came up $20 short. The group chat has already decided who did it. Everything else is on the phone.",
     "questions": [
       {
         "id": "q1",
@@ -57,8 +57,12 @@
         "prompt": "So why did the group chat pick Maya?",
         "acceptText": "Because she was the one standing there. Being closest is not the same as being guilty.",
         "accept": [
-          ["on the stall"],
-          ["on the tin"],
+          ["at the booth"],
+          ["on the booth"],
+          ["at the table"],
+          ["the table all afternoon"],
+          ["on the cash box"],
+          ["near the cash box"],
           "she was counting",
           "she counted it",
           ["all afternoon"],
@@ -169,7 +173,7 @@
     },
     "q2": {
       "accept": [
-        "she was on the stall", "she was closest to it", "she was the easiest to blame",
+        "she was at the booth", "she was closest to it", "she was the easiest to blame",
         "because priya said it", "she was on the tin all afternoon", "she went quiet",
         "she had her hands in the tin", "because of the joke", "she was counting it"
       ],
@@ -197,15 +201,15 @@
         "threads": [
           {
             "id": "t_group",
-            "with": "Year 6 Fair",
+            "with": "5th Grade Fair",
             "messages": [
-              { "from": "them", "at": "Fri 4:20", "text": "priya: who counted the tin at the end" },
+              { "from": "them", "at": "Fri 4:20", "text": "priya: who counted the cash box at the end" },
               { "from": "them", "at": "Fri 4:22", "text": "maya: mr bell did. he said it was short" },
               { "from": "them", "at": "Fri 4:22", "text": "priya: short how much" },
-              { "from": "them", "at": "Fri 4:23", "text": "maya: 20" },
+              { "from": "them", "at": "Fri 4:23", "text": "maya: $20" },
               { "from": "them", "at": "Fri 4:24", "text": "priya: so someone took it" },
               { "from": "them", "at": "Fri 4:26", "text": "maya: i was on that table all afternoon and i only left once, to get change" },
-              { "from": "them", "at": "Fri 4:27", "text": "priya: you had your hands in that tin like forty times lol" },
+              { "from": "them", "at": "Fri 4:27", "text": "priya: you had your hands in that cash box like forty times lol" },
               { "from": "system", "at": "", "text": "Maya is typing…" },
               { "from": "system", "at": "", "text": "Maya stopped typing." },
               { "from": "them", "at": "Fri 4:31", "text": "maya: not funny" },
@@ -231,7 +235,7 @@
             "id": "t_bell",
             "with": "Mr Bell",
             "messages": [
-              { "from": "them", "at": "Mon 8:40", "text": "Sam — thanks for helping pack up on Friday. Quick one: do you know if any cash went home in a pocket by accident? The tin is 20 short." },
+              { "from": "them", "at": "Mon 8:40", "text": "Sam — thanks for helping pack up on Friday. Quick one: do you know if any cash went home in a pocket by accident? The cash box is $20 short." },
               { "from": "me", "at": "Mon 8:41", "text": "i dont think so" },
               { "from": "them", "at": "Mon 8:42", "text": "No worries. I would much rather a quiet word than a fuss. If you hear anything, come and see me before break." },
               { "from": "them", "at": "Mon 8:43", "text": "Also — the class folder code is 4172 if you need the trip list." }
@@ -254,9 +258,9 @@
                 "id": "ph_f1",
                 "kind": "photo",
                 "src": "assets/fair1.jpg",
-                "alt": "A fete stall table after everyone left: an open tin, paper plates, a mug",
+                "alt": "A school fair booth table after everyone left: an open cash tin, paper plates, a mug",
                 "tint": "#3a3326",
-                "caption": "the stall, after everyone left · fri 5:52"
+                "caption": "our booth, after everyone left · fri 5:52"
               }
             ]
           },
@@ -269,9 +273,9 @@
                 "id": "ph_f2",
                 "kind": "photo",
                 "src": "assets/fair2.jpg",
-                "alt": "The table at dusk: an open tin and a folded note tucked under a white mug",
+                "alt": "The booth table at dusk: an open cash tin and a folded note tucked under a white mug",
                 "tint": "#2b3038",
-                "caption": "took this for the fete poster · fri 4:06. deleted sunday."
+                "caption": "took this for the fair poster · fri 4:06. deleted sunday."
               }
             ]
           }
@@ -286,7 +290,7 @@
           {
             "id": "n_poster",
             "title": "poster",
-            "lines": ["ask mr bell for the fete photos", "put the best one on the noticeboard monday"]
+            "lines": ["ask mr bell for the fair photos", "put the best one on the bulletin board monday"]
           },
           {
             "id": "n_maya",
@@ -301,7 +305,7 @@
         "label": "Calendar",
         "icon": "C",
         "days": [
-          { "id": "c_fair", "when": "Fri 3:00", "title": "Fete — year 6 stall", "note": "pack up 5:45" },
+          { "id": "c_fair", "when": "Fri 3:00", "title": "School fair — 5th grade booth", "note": "pack up 5:45" },
           { "id": "c_trip", "when": "Fri 9:00", "title": "Trip money due", "note": "rick: not paid yet" }
         ]
       },
@@ -318,7 +322,7 @@
             "when": "friday",
             "lines": [
               "PAID: sam, priya, maya, 24 others",
-              "NOT PAID: rick — 20 outstanding",
+              "NOT PAID: rick — $20 outstanding",
               "mr bell keeps this list in the class folder"
             ]
           }

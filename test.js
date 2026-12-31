@@ -128,7 +128,15 @@ MANIFEST.cases.forEach(function (m) {
   ok(m.id + ': epilogue closing is written', (c.epilogue.closing || '').length > 20);
 });
 
-/* ---------- 7. a broken case is caught, not shipped ---------- */
+/* ---------- 7. the wording stays American, and currency stays dollars ---------- */
+MANIFEST.cases.forEach(function (m) {
+  var raw = fs.readFileSync(path.join(__dirname, 'cases', m.file), 'utf8');
+  ['£', 'fete', 'Fete', 'Year 6', 'noticeboard', 'practise', 'Mum', 'queue'].forEach(function (bad) {
+    ok(m.id + ': no "' + bad + '" in the case text', raw.indexOf(bad) === -1);
+  });
+});
+
+/* ---------- 8. a broken case is caught, not shipped ---------- */
 var broken = JSON.parse(JSON.stringify(A));
 broken.guide.questions[0].accept = [];
 ok('empty accept list is caught', L.validateCase(broken).ok === false);
