@@ -21,8 +21,9 @@ _Updated: 2026-12-30 by Hermes (Zimmy), overnight run_
 ## Test results
 
 - Suite: `node test.js` — **172 passed / 0 failed** (local, Node v22.22.2)
-- CI run: green on PR #1 (`verify`, 5 s) and on the merge commit to `main`
-- Screenshots: none yet — the two-viewport CI screenshot job is the next PR after this one
+- CI run: green on PR #1 (`verify`, 5 s), PR #2 (`verify`, 7 s), and on both merge commits to `main`
+- Screenshots: `live.yml` uploads `shots` (phone 390×844 @2x, desktop 1440×900) after each merge —
+  a frame under 20 KB fails the run instead of being attached as a pass
 - Device: not device-tested yet
 
 ## Known bugs
@@ -32,10 +33,13 @@ _Updated: 2026-12-30 by Hermes (Zimmy), overnight run_
   heard it**; this machine's headless browser never decodes audio (`readyState` stays 0), so it can
   only be judged by ear. Reproduce: play the voice row in case 1's Nia thread.
 
+- **The ending card had no way back to the shelf** — finishing case 1 left the overlay covering the
+  phone with only "Read it again". Fixed in this PR: an "All cases" button.
+
 ## Next step
 
-Add the CI screenshot + smoke job (phone 390×844 and desktop 1440×900 artifacts against the live
-URL), because that is the last missing gate condition.
+Play it on a device and judge the voice; then the next slice is progress saving (a kid who closes
+the tab should not lose the case).
 
 Ready gate: **not met**. Live URL loads and the full loop is playable, but no check ran on pull
 requests until this PR and the screenshot artifacts do not exist yet. Name it in `STATUS.md` rather

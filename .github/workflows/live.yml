@@ -1,0 +1,46 @@
+name: live
+
+# Evidence job: after a merge, wait for Pages to actually serve the new build, then drive
+# the deployed site end to end in a real browser and attach the two viewport screenshots.
+# Runs against the live URL only — a branch preview is not the gate.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: live
+  cancel-in-progress: true
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install playwright
+        run: |
+          python -m pip install --upgrade pip
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Smoke the live site and save shots
+        run: |
+          BUILD=$(sed -n 's/.*name="build" content="\([^"]*\)".*/\1/p' index.html | head -1)
+          echo "this commit ships build marker: $BUILD"
+          python qa/live_smoke.py \
+            --url https://happydestiny79.github.io/somethings-up/ \
+            --build "$BUILD" \
+            --out qa/out
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: qa/out
+          if-no-files-found: warn

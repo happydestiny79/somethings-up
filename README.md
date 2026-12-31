@@ -23,7 +23,17 @@ reused is the *shape*: an explorable phone, a guide that asks short questions, a
   voice via `edge-tts`).
 - `test.js` — `node test.js`. 156 tests over the rules, the shelf, both cases, the assets on disk,
   and each case's own battery of phrasings.
+- `qa/live_smoke.py` — drives the **deployed** site through every case in a real browser and writes
+  the two viewport screenshots. CI evidence, not a local check.
 - `deploy.sh` — one-command redeploy (`deploy su "message"`).
+
+## CI
+
+- `verify.yml` — `node test.js` on every `pull_request`. This is the merge gate.
+- `live.yml` — after a push to `main`: waits for Pages to serve this commit's `build` marker (Pages
+  propagates file by file, so a green deploy job is not proof the page is live), then runs
+  `qa/live_smoke.py` against the live URL and uploads `shots` (phone 390×844 @2x, desktop 1440×900).
+  A shot under 20 KB fails the run rather than being attached as evidence.
 
 ## Run it
 
