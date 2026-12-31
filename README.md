@@ -57,7 +57,8 @@ two it is a line in a message thread — the same resolver, a different app.
 `tests.<question id>` — the case's own phrasings: at least 5 that must be accepted, at least 1 that
 must not. A case with a thin battery fails the build.
 
-A photo item carries `src` + `alt`; a voice message carries `voice.src` + `voice.transcript`, and
+A photo item carries `src` + `alt`; a voice message carries `voice.src` + `voice.transcript`; each
+question carries a `short` label ("where the money was") used by the ending recap. The UI reads
 the UI reads the real duration out of the audio metadata rather than trusting the file's number.
 `epilogue.thread` names the thread the ending lands in, so no case is hardcoded in the renderer.
 
@@ -66,6 +67,13 @@ solved, and the third hint stays hidden until the first two have been opened. A 
 a right-sounding phrase** ("I'd tell her nothing at all" contains "tell her" and still loses), then
 accept, then partial, then the default nudge. Every way out of a wrong answer says something useful —
 tested, because a dead end is worse than a wrong guess.
+
+## The ending
+
+The closing card quotes the player back to themselves: each question's `short` label with the answer
+they typed — *what happened — "she lost her spot on the team"*. Then the case's closing line, then
+**Read it again** or **All cases**. Nothing is scored; the point is that they can see their own
+noticing in their own words.
 
 ## Progress
 

@@ -19,6 +19,9 @@ _Updated: 2026-12-30 by Hermes (Zimmy), overnight run_
 - **Resume** — closing the tab and coming back restores the question you were on, the items you had
   opened, the hints you had used and the answers you had given. The shelf shows not started / in
   progress / finished, with a *start over* on any case that has progress.
+- **Ending recap** — the closing card lists the player's own three answers under short labels
+  ("where the money was — \"it was under mr bell's mug\""), then the case's closing line, then *Read it
+  again* / *All cases*.
 - Not playable yet: a third case, and no audio confirmed by ear (see Known bugs).
 
 ## Test results
@@ -44,8 +47,8 @@ _Updated: 2026-12-30 by Hermes (Zimmy), overnight run_
 
 ## Next step
 
-Play it on a device and judge the voice. Next slice if it is wanted: a short "what you noticed"
-recap on the ending card, built from the answers the player already typed.
+Play it on a device and judge the voice. Next slice if wanted: keyboard-only play and a
+`prefers-reduced-motion` pass, then a third case (which needs new art, so it waits for a go-ahead).
 
 Ready gate: **not met**. Live URL loads and the full loop is playable, but no check ran on pull
 requests until this PR and the screenshot artifacts do not exist yet. Name it in `STATUS.md` rather

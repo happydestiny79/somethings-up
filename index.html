@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-31.3">
+<meta name="build" content="2026-12-31.4">
 <title>Something's Up — a week of quiet</title>
 <style>
   :root{
@@ -109,6 +109,10 @@
   #start .card,#closing .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:420px;text-align:center}
   #start h2,#closing h2{margin:0 0 8px;font-size:17px}
   #start p,#closing p{color:var(--dim);font-size:13px}
+  .recap{list-style:none;margin:0 0 12px;padding:0;text-align:left}
+  .recap li{border-left:2px solid var(--accent);padding:5px 0 5px 9px;margin-bottom:6px}
+  .recap .lbl{display:block;color:var(--dim);font-size:10px;text-transform:lowercase;letter-spacing:.4px}
+  .recap q{font-size:13px;color:var(--ink)}
   #start button,#closing button{background:var(--accent);color:#06251c;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;margin-top:8px}
   #closing #toShelf{background:var(--panel2);color:var(--ink);border:1px solid var(--line);margin-left:8px}
 </style>
@@ -146,12 +150,13 @@
 
 <div id="closing"><div class="card">
   <h2>You said something.</h2>
+  <ul id="closingList" class="recap"></ul>
   <p id="closingText"></p>
   <button id="again" type="button">Read it again</button>
   <button id="toShelf" type="button">All cases</button>
 </div></div>
 
-<script src="logic.js?v=14"></script>
+<script src="logic.js?v=15"></script>
 <script>
 (function(){
   'use strict';
@@ -172,7 +177,7 @@
     rejectsByQ: {},
     openedHints: [],
     audioEls: {},
-    answers: [],
+    answers: {},
     resumed: false,
     caseId: null,
     startedAt: Date.now()
@@ -710,6 +715,16 @@
         if (S.app === 'messages' && S.thread === tid) renderApp();
       }, 600 * (i + 1));
     });
+    var list = $('closingList');
+    list.innerHTML = '';
+    S.c.guide.questions.forEach(function (q) {
+      if (!S.answers[q.id]) return;
+      var li = document.createElement('li');
+      li.appendChild(el('span', 'lbl', q.short || q.prompt));
+      li.appendChild(el('q', null, S.answers[q.id]));
+      list.appendChild(li);
+    });
+    list.style.display = list.children.length ? '' : 'none';
     setTimeout(function () {
       $('closingText').textContent = epi.closing;
       $('closing').style.display = 'grid';

@@ -152,6 +152,9 @@ ok('a thin phrasing battery is caught', L.validateCase(broken4).ok === false);
 var broken5 = JSON.parse(JSON.stringify(B));
 delete broken5.epilogue.thread;
 ok('an epilogue with no thread named is caught', L.validateCase(broken5).ok === false);
+var broken6 = JSON.parse(JSON.stringify(A));
+delete broken6.guide.questions[2].short;
+ok('a question with no recap label is caught', L.validateCase(broken6).ok === false);
 
 console.log(fail ? 'FAILURES:\n  ' + failures.join('\n  ') : '');
 console.log((pass) + '/' + (pass + fail) + ' tests passed');

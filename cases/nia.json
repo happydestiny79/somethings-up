@@ -10,6 +10,7 @@
     "questions": [
       {
         "id": "q1",
+        "short": "what happened",
         "prompt": "What happened to Nia this week?",
         "acceptText": "Yes. She was cut from the roster and she told nobody.",
         "accept": [
@@ -77,6 +78,7 @@
       },
       {
         "id": "q2",
+        "short": "why she hid it",
         "prompt": "Why did she delete it instead of telling you?",
         "acceptText": "Right. Being cut was public, and saying it out loud would have made it real.",
         "accept": [
@@ -169,6 +171,7 @@
       },
       {
         "id": "q3",
+        "short": "what you said to her",
         "prompt": "What do you say to her?",
         "acceptText": "That is the whole game. You named what you saw and you did not make her ask.",
         "accept": [

@@ -8,6 +8,7 @@
     "questions": [
       {
         "id": "q1",
+        "short": "where the money was",
         "prompt": "Where did the twenty actually go?",
         "acceptText": "It never went anywhere. It was under Mr Bell's mug, on that table, in a photo you took yourself.",
         "accept": [
@@ -54,6 +55,7 @@
       },
       {
         "id": "q2",
+        "short": "why maya got blamed",
         "prompt": "So why did the group chat pick Maya?",
         "acceptText": "Because she was the one standing there. Being closest is not the same as being guilty.",
         "accept": [
@@ -97,6 +99,7 @@
       },
       {
         "id": "q3",
+        "short": "what you posted",
         "prompt": "What do you put in the group chat?",
         "acceptText": "That is it. You were wrong out loud, so you are right out loud, and the photo does the rest.",
         "accept": [
