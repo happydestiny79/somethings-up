@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-31.5">
+<meta name="build" content="2026-12-31.6">
 <title>Something's Up — a week of quiet</title>
 <style>
   :root{
@@ -53,6 +53,7 @@
   .row .when{float:right;color:var(--dim);font-size:11px}
   .casecard .about{color:var(--accent);font-size:11px;margin-top:4px}
   .casecard .progress{color:var(--dim);font-size:11px;margin-top:4px}
+  #intro.nudge{color:var(--accent)}
   .casecard .restart{float:right;background:var(--panel2);border:1px solid var(--line);color:var(--dim);border-radius:8px;font-size:10px;padding:2px 7px;cursor:pointer}
   .shelf{float:right;font-size:11px;padding:3px 8px}
 
@@ -158,7 +159,7 @@
   <button id="toShelf" type="button">All cases</button>
 </div></div>
 
-<script src="logic.js?v=16"></script>
+<script src="logic.js?v=17"></script>
 <script>
 (function(){
   'use strict';
@@ -221,7 +222,15 @@
     if (txt != null) n.textContent = txt;
     return n;
   }
-  function bump(id) { S.opened[id] = (S.opened[id] || 0) + 1; saveProgress(); }
+  function bump(id) {
+    S.opened[id] = (S.opened[id] || 0) + 1;
+    // they are exploring now: the nudge has done its job
+    if ($('intro').classList.contains('nudge')) {
+      $('intro').classList.remove('nudge');
+      $('intro').textContent = (S.qi === 0 && !S.done && S.c) ? S.c.guide.intro : '';
+    }
+    saveProgress();
+  }
   function fmtDur(sec) {
     var s = Math.max(0, Math.round(sec || 0));
     return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
@@ -272,7 +281,12 @@
     $('fb').textContent = '';
     $('fb').className = '';
     $('hintbox').innerHTML = '';
-    if (/[?&]case=/.test(location.search) && history.replaceState) history.replaceState(null, '', location.pathname);
+    if (/[?&]case=/.test(location.search) && history.replaceState) {
+      var keep = location.search.replace(/^\?/, '').split('&').filter(function (kv) {
+        return kv && kv.indexOf('case=') !== 0;
+      });
+      history.replaceState(null, '', location.pathname + (keep.length ? '?' + keep.join('&') : ''));
+    }
   }
 
   function openCase(id) {
@@ -311,7 +325,13 @@
         }
         $('clock').textContent = c.phone.clock || '9:41';
         $('batt').textContent = c.phone.battery || '';
-        if (history.replaceState) history.replaceState(null, '', '?case=' + entry.id);
+        if (history.replaceState) {
+          // keep any other query params (QA flags like nointro / nudge) instead of dropping them
+          var rest = location.search.replace(/^\?/, '').split('&').filter(function (kv) {
+            return kv && kv.indexOf('case=') !== 0;
+          });
+          history.replaceState(null, '', '?case=' + entry.id + (rest.length ? '&' + rest.join('&') : ''));
+        }
         screenHome();
         paintQuestion();
         updateHint();
@@ -623,6 +643,23 @@
   /* ---------- guide strip ---------- */
   function currentQ() { return S.c ? S.c.guide.questions[S.qi] : null; }
 
+  var nudgeTimer = null;
+  function nudgeDelayMs() {
+    var m = location.search.match(/[?&]nudge=(\d+)/);
+    return m ? Math.max(1, parseInt(m[1], 10)) * 1000 : 20000;
+  }
+  function scheduleNudge() {
+    clearTimeout(nudgeTimer);
+    if (S.done || S.qi !== 0) return;
+    nudgeTimer = setTimeout(function () {
+      // nothing opened yet, nothing typed: say the thing an adult would say
+      if (S.done || S.qi !== 0) return;
+      if (Object.keys(S.opened).length || S.answers.q1) return;
+      $('intro').textContent = "There's no order — open anything. The hint button stays quiet until you're actually stuck.";
+      $('intro').classList.add('nudge');
+    }, nudgeDelayMs());
+  }
+
   function paintQuestion() {
     var q = currentQ();
     $('qnum').textContent = S.done ? 'done' : (S.qi + 1) + ' / ' + S.c.guide.questions.length;
@@ -636,6 +673,8 @@
     }
     $('answer').disabled = S.done;
     $('send').disabled = S.done;
+    $('intro').classList.remove('nudge');
+    scheduleNudge();
   }
 
   function setFb(kind, text) {
@@ -806,6 +845,7 @@
       dismissIntro: function () { $('openPhone').click(); return this.state; },
       introShowing: function () { return getComputedStyle($('start')).display !== 'none'; },
       openApp: openApp,
+      nudge: function () { return document.getElementById('intro').textContent; },
       openThread: function (id) { S.app = 'messages'; S.thread = id; renderApp(); return this.state; },
       openAlbum: function (id) { S.app = 'photos'; S.album = id; renderApp(); return this.state; },
       unlock: function (code) {

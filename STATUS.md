@@ -23,6 +23,8 @@ _Updated: 2026-12-31 (04:45) by Hermes (Zimmy), overnight run_
   ("where the money was — \"it was under mr bell's mug\""), then the case's closing line, then *Read it
   again* / *All cases*.
 - **Keyboard-only play** — open a case and answer without a mouse; live smoke checks it every merge.
+- **A nudge if the player freezes** — 20 s on an untouched phone and the strip says "there's no
+  order — open anything", then goes quiet as soon as they open something.
 - **320 KB of assets in total** — the whole game loads on school wifi. Budget enforced by the suite.
 - Two cases, both finishable, both with an ending recap of the player's own words.
 - Not playable yet: a third case, and no audio confirmed by ear (see Known bugs).
@@ -37,6 +39,8 @@ _Updated: 2026-12-31 (04:45) by Hermes (Zimmy), overnight run_
   (half-play, reload, expect question 2 back) and a keyboard-only check (Tab, Enter, type, Enter)
 - Fairness: `node qa/fairness.js` — **594/594 shipped phrasings accepted however they are typed**
   (capitals, punctuation, wrappers), 0 wrong answers accepted, in CI on every PR
+- Nudge: checked in the live run — nothing at first, offered after 3 s of idling (shortened for the
+  test), silent once the player opens something
 - Hint gate: checked in the live run with a real clock — nothing at the start, nothing at ~5 s with
   two wrong tries, offered after 60 s of stall, ladder 1 → 2 → 3, then "No more hints"
 - Device: not device-tested yet

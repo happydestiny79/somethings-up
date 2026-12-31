@@ -30,6 +30,13 @@ reused is the *shape*: an explorable phone, a guide that asks short questions, a
   screenshots. CI evidence, not a local check.
 - `deploy.sh` — one-command redeploy (`deploy su "message"`).
 
+## If the player freezes
+
+Twenty seconds on an untouched phone and the guide strip says the one thing an adult would say:
+*"There's no order — open anything. The hint button stays quiet until you're actually stuck."* It is
+colour-marked rather than shouted, it never appears once anything has been opened, and it goes quiet
+the moment they start exploring. The live smoke run waits it out with `?nudge=3`.
+
 ## Accessibility
 
 Everything a player has to click is a real control for a keyboard and a screen reader: cards, tiles,
