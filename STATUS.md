@@ -1,6 +1,6 @@
 # Status — Something's Up (phone-diegetic case game)
 
-_Updated: 2026-12-30 by Hermes (Zimmy), overnight run_
+_Updated: 2026-12-31 (04:45) by Hermes (Zimmy), overnight run_
 
 ## Live URL
 
@@ -23,17 +23,17 @@ _Updated: 2026-12-30 by Hermes (Zimmy), overnight run_
   ("where the money was — \"it was under mr bell's mug\""), then the case's closing line, then *Read it
   again* / *All cases*.
 - **Keyboard-only play** — open a case and answer without a mouse; live smoke checks it every merge.
+- Two cases, both finishable, both with an ending recap of the player's own words.
 - Not playable yet: a third case, and no audio confirmed by ear (see Known bugs).
 
 ## Test results
 
-- Suite: `node test.js` — **172 passed / 0 failed** (local, Node v22.22.2)
-- CI run: green on PR #1 (`verify`, 5 s), PR #2 (`verify`, 7 s), and on both merge commits to `main`
-- Screenshots: `live.yml` uploads `shots` after each merge — phone 390×844 @2x and desktop
-  1440×900, a frame under 20 KB fails the run instead of being attached as a pass. Latest:
-  https://github.com/happydestiny79/somethings-up/actions/runs/52902506023 (137 KB + 126 KB,
-  both cases solved on the live site)
-- The live job also covers resume: it half-plays case 1, reloads, and expects question 2 back
+- Suite: `node test.js` — **173 passed / 0 failed** (Node v22.22.2, green in CI since PR #1)
+- Screenshots: `live.yml` uploads `shots` after each merge — phone 390×844 @2x (137 KB) and desktop
+  1440×900 (126 KB). A frame under 20 KB fails the run instead of being attached as a pass.
+  Latest run: https://github.com/happydestiny79/somethings-up/actions/runs/52903350780
+- The live job also plays the game: both cases solved end to end on the live URL, a resume check
+  (half-play, reload, expect question 2 back) and a keyboard-only check (Tab, Enter, type, Enter)
 - Device: not device-tested yet
 
 ## Known bugs
@@ -43,8 +43,9 @@ _Updated: 2026-12-30 by Hermes (Zimmy), overnight run_
   heard it**; this machine's headless browser never decodes audio (`readyState` stays 0), so it can
   only be judged by ear. Reproduce: play the voice row in case 1's Nia thread.
 
-- **The ending card had no way back to the shelf** — finishing case 1 left the overlay covering the
-  phone with only "Read it again". Fixed in this PR: an "All cases" button.
+- Nothing known that a player would hit. Two rough edges: the *start over* button sits inside a
+  clickable case card (not ideal for a screen reader), and a third case would need new art, so it is
+  deliberately not built.
 
 ## Next step
 
