@@ -131,6 +131,7 @@
       if (seenQ[q.id]) e.push('duplicate question id ' + q.id);
       seenQ[q.id] = 1;
       if (!q.prompt) e.push(q.id + ': no prompt');
+      if (!q.short) e.push(q.id + ': no short label for the ending recap');
       if (!q.accept || !q.accept.length) e.push(q.id + ': empty accept list — unsolvable');
       (q.accept || []).forEach(function (a) {
         if (Array.isArray(a)) {
