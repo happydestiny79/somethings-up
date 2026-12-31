@@ -23,6 +23,8 @@ _Updated: 2026-12-31 (04:45) by Hermes (Zimmy), overnight run_
   ("where the money was — \"it was under mr bell's mug\""), then the case's closing line, then *Read it
   again* / *All cases*.
 - **Keyboard-only play** — open a case and answer without a mouse; live smoke checks it every merge.
+- **A real message if the wifi drops** — a card with *Try again* instead of an empty screen; the live
+  run aborts the shelf request to prove the message appears and the retry recovers.
 - **A nudge if the player freezes** — 20 s on an untouched phone and the strip says "there's no
   order — open anything", then goes quiet as soon as they open something.
 - **320 KB of assets in total** — the whole game loads on school wifi. Budget enforced by the suite.

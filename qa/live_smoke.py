@@ -178,6 +178,27 @@ def keyboard_check(page, url, case):
     page.evaluate("() => window.__game.clearAll()")
 
 
+def offline_check(page, url):
+    """Kill the request the way school wifi does, and see what a kid is told."""
+    page.route("**/cases.json*", lambda route: route.abort())
+    page.goto(url + "?nointro=1", wait_until="domcontentloaded")
+    page.wait_for_timeout(2000)
+    if not page.evaluate("() => window.__game.loadFail()"):
+        fail("a failed case load left the player with no message")
+    else:
+        text = page.evaluate("() => document.getElementById('failText').textContent")
+        print("offline: %r" % text[:60])
+    page.unroute("**/cases.json*")
+    page.click("#retry")
+    page.wait_for_timeout(2000)
+    if page.evaluate("() => window.__game.loadFail()"):
+        fail("Try again did not recover once the request worked")
+    elif not page.evaluate("() => document.querySelectorAll('.casecard').length"):
+        fail("Try again recovered, but the shelf came back empty")
+    else:
+        print("offline: Try again recovered and the shelf is back")
+
+
 def nudge_check(page, url, settle_seconds=3):
     """Say nothing, and the game should say the one thing an adult would say."""
     page.goto(url + "?case=nia&nointro=1&nudge=%s" % settle_seconds, wait_until="domcontentloaded")
@@ -325,6 +346,7 @@ def main():
             smoke(page, args.url, cases)
             resume_check(page, args.url, cases[0][1])
             keyboard_check(page, args.url, cases[0][1])
+            offline_check(page, args.url)
             nudge_check(page, args.url)
             if not args.skip_hints:
                 hint_check(page, args.url, cases[0][1])
