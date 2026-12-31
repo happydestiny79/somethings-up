@@ -1,0 +1,329 @@
+{
+  "id": "fair_twenty",
+  "title": "The Missing Twenty",
+  "subtitle": "Fete money, Friday",
+  "player": { "name": "Sam" },
+  "guide": {
+    "intro": "The fete tin came up twenty short. The group chat has already decided who did it. Everything else is on the phone.",
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "Where did the twenty actually go?",
+        "acceptText": "It never went anywhere. It was under Mr Bell's mug, on that table, in a photo you took yourself.",
+        "accept": [
+          ["under", "mug"],
+          ["under", "cup"],
+          "nobody took it",
+          "no one took it",
+          "nobody stole it",
+          "no one stole it",
+          "it was never taken",
+          "never went missing",
+          "it was on the table",
+          "it was still there",
+          "still on the table",
+          "next to the tin",
+          "they miscounted",
+          "mr bell left it",
+          "mr bell forgot",
+          ["didn't go anywhere"],
+          ["did not go anywhere"]
+        ],
+        "reject": [
+          {
+            "contains": ["maya took it", "maya stole it", "it was maya"],
+            "text": "Maya is the easiest person to blame and the wrong one. Look at the photo you took at 4:06."
+          },
+          {
+            "contains": ["rick took it", "rick stole it", "rick did it"],
+            "text": "Rick is 20 short for the trip, which is exactly why he looks guilty. It is still wrong. Look at your own photo."
+          }
+        ],
+        "partial": [
+          { "contains": ["rick"], "text": "Rick needed 20 for the trip. That is why it looks like him — and it is still not him." },
+          { "contains": ["maya"], "text": "Everyone thinks Maya. Standing next to the tin all afternoon is not the same as taking anything." },
+          { "contains": ["mr bell"], "text": "Mr Bell counted it. But where was it when he counted?" },
+          { "contains": ["photo", "picture", "poster"], "text": "Right instrument. Read what is in the photo you took at 4:06." }
+        ],
+        "rejectText": "Not yet. You already have the answer — you took a photo of it.",
+        "hints": [
+          "You took a photo of that table at 4:06, before anyone packed up.",
+          "Photos, then the album called Deleted. Look at what is standing next to the tin.",
+          "The twenty is under Mr Bell's mug. Nobody took it."
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "So why did the group chat pick Maya?",
+        "acceptText": "Because she was the one standing there. Being closest is not the same as being guilty.",
+        "accept": [
+          ["on the stall"],
+          ["on the tin"],
+          "she was counting",
+          "she counted it",
+          ["all afternoon"],
+          "she was closest",
+          "closest to it",
+          "easiest to blame",
+          "easy to blame",
+          ["hands in the tin"],
+          "priya said it",
+          "because of the joke",
+          "she went quiet",
+          "she stopped replying",
+          "quiet looked like guilt",
+          ["she didn't answer"],
+          ["she did not answer"],
+          ["she was the one", "there"]
+        ],
+        "reject": [
+          { "contains": ["she took it", "she did take it"], "text": "She did not take it. That is the whole point of the photo." },
+          { "contains": ["because she is a thief", "she is sneaky", "because she steals"], "text": "Nothing on this phone says that about her. Say the real reason: she was closest to the tin." }
+        ],
+        "partial": [
+          { "contains": ["priya"], "text": "Priya said it first. But why did everyone believe her?" },
+          { "contains": ["nobody likes", "no one likes", "they don't like"], "text": "Nobody dislikes her. That is not why it stuck." }
+        ],
+        "rejectText": "Look at the group chat again. What did Maya do that made it easy to pick her?",
+        "hints": [
+          "Read the group chat from Friday. Who was standing where?",
+          "She was on that table all afternoon, so she was the easy name to say out loud.",
+          "She was closest to the tin, and then she went quiet — and quiet looked like guilt."
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "What do you put in the group chat?",
+        "acceptText": "That is it. You were wrong out loud, so you are right out loud, and the photo does the rest.",
+        "accept": [
+          "i found it",
+          "found the twenty",
+          "nobody took it",
+          "no one took it",
+          "maya didn't take it",
+          "maya didnt take it",
+          ["under the mug"],
+          "under mr bell",
+          "under his mug",
+          "i was wrong",
+          "we were wrong",
+          "sorry maya",
+          "maya i'm sorry",
+          "maya im sorry",
+          "here's the photo",
+          "heres the photo",
+          "look at the photo",
+          "check this photo",
+          "i have the photo",
+          "i've got the photo",
+          "it was never missing",
+          "it was under mr bells mug"
+        ],
+        "reject": [
+          {
+            "contains": ["nothing at all", "say nothing", "post nothing", "don't post"],
+            "text": "She has spent two days being the one everybody looks at. Clearing her name is your job now, not hers."
+          },
+          {
+            "contains": ["she should explain", "maya should", "let her explain", "let maya"],
+            "text": "She should not have to explain anything. Put the photo in the chat and say you were wrong."
+          },
+          {
+            "contains": ["just to maya", "only to maya", "dm maya", "private message"],
+            "text": "Quietly is better than nothing — but she was accused in front of everyone, so undo it in front of everyone."
+          }
+        ],
+        "partial": [
+          { "contains": ["sorry"], "text": "Sorry is right. Put the photo in with it so nobody has to take your word for it." },
+          { "contains": ["mr bell"], "text": "Tell Mr Bell too — and tell the chat, where the accusation actually happened." }
+        ],
+        "rejectText": "Say what you found, in the place where everyone said the wrong thing.",
+        "hints": [
+          "The accusation happened in the group chat. So does the fix.",
+          "What would you want if everyone thought it was you?",
+          "Post the 4:06 photo and say it straight: nobody took it, it was under Mr Bell's mug, I was wrong about Maya."
+        ]
+      }
+    ]
+  },
+  "epilogue": {
+    "thread": "t_group",
+    "lines": [
+      "wait what",
+      "it was under his MUG",
+      "oh no. maya i'm sorry",
+      "two days lol",
+      "Mr Bell: found it. my fault, i put it under my mug",
+      "maya: sam you're a legend"
+    ],
+    "closing": "Two things lined up perfectly and both were wrong. The photo was on your phone the whole time."
+  },
+  "tests": {
+    "q1": {
+      "accept": [
+        "it was under mr bell's mug", "under the mug", "it was under his mug", "nobody took it",
+        "no one took it", "it was never taken", "they miscounted", "it was still on the table",
+        "it never went missing", "mr bell left it there", "it was next to the tin"
+      ],
+      "reject": ["maya took it", "rick took it", "rick did it"]
+    },
+    "q2": {
+      "accept": [
+        "she was on the stall", "she was closest to it", "she was the easiest to blame",
+        "because priya said it", "she was on the tin all afternoon", "she went quiet",
+        "she had her hands in the tin", "because of the joke", "she was counting it"
+      ],
+      "reject": ["she took it", "because she is a thief"]
+    },
+    "q3": {
+      "accept": [
+        "i found it, it was under the mug", "nobody took it", "maya didn't take it",
+        "i was wrong about maya", "sorry maya, here's the photo", "look at the photo i took",
+        "it was under mr bell's mug", "i've got the photo", "we were wrong"
+      ],
+      "reject": ["i say nothing at all", "she should explain", "just to maya in a dm"]
+    }
+  },
+  "phone": {
+    "clock": "8:55",
+    "battery": "61%",
+    "apps": [
+      {
+        "type": "messages",
+        "id": "messages",
+        "label": "Messages",
+        "badge": 3,
+        "icon": "M",
+        "threads": [
+          {
+            "id": "t_group",
+            "with": "Year 6 Fair",
+            "messages": [
+              { "from": "them", "at": "Fri 4:20", "text": "priya: who counted the tin at the end" },
+              { "from": "them", "at": "Fri 4:22", "text": "maya: mr bell did. he said it was short" },
+              { "from": "them", "at": "Fri 4:22", "text": "priya: short how much" },
+              { "from": "them", "at": "Fri 4:23", "text": "maya: 20" },
+              { "from": "them", "at": "Fri 4:24", "text": "priya: so someone took it" },
+              { "from": "them", "at": "Fri 4:26", "text": "maya: i was on that table all afternoon and i only left once, to get change" },
+              { "from": "them", "at": "Fri 4:27", "text": "priya: you had your hands in that tin like forty times lol" },
+              { "from": "system", "at": "", "text": "Maya is typing…" },
+              { "from": "system", "at": "", "text": "Maya stopped typing." },
+              { "from": "them", "at": "Fri 4:31", "text": "maya: not funny" },
+              { "from": "system", "at": "", "text": "Nothing since Friday." }
+            ]
+          },
+          {
+            "id": "t_rick",
+            "with": "Rick",
+            "messages": [
+              { "from": "them", "at": "Wed 7:12", "text": "you going on the trip" },
+              { "from": "me", "at": "Wed 7:13", "text": "yeah you?" },
+              { "from": "them", "at": "Wed 7:14", "text": "nah" },
+              { "from": "me", "at": "Wed 7:16", "text": "why not" },
+              { "from": "them", "at": "Wed 7:20", "text": "money stuff. dont worry about it" },
+              { "from": "them", "at": "Thu 5:02", "text": "mr bell asked me again today. in front of everyone" },
+              { "from": "me", "at": "Thu 5:03", "text": "what did you say" },
+              { "from": "them", "at": "Thu 5:03", "text": "nothing" },
+              { "from": "them", "at": "Thu 5:04", "text": "he said he cant hold my place much longer" }
+            ]
+          },
+          {
+            "id": "t_bell",
+            "with": "Mr Bell",
+            "messages": [
+              { "from": "them", "at": "Mon 8:40", "text": "Sam — thanks for helping pack up on Friday. Quick one: do you know if any cash went home in a pocket by accident? The tin is 20 short." },
+              { "from": "me", "at": "Mon 8:41", "text": "i dont think so" },
+              { "from": "them", "at": "Mon 8:42", "text": "No worries. I would much rather a quiet word than a fuss. If you hear anything, come and see me before break." },
+              { "from": "them", "at": "Mon 8:43", "text": "Also — the class folder code is 4172 if you need the trip list." }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "photos",
+        "id": "photos",
+        "label": "Photos",
+        "icon": "P",
+        "albums": [
+          {
+            "id": "a_recent",
+            "title": "Recents",
+            "hidden": false,
+            "items": [
+              {
+                "id": "ph_f1",
+                "kind": "photo",
+                "src": "assets/fair1.jpg",
+                "alt": "A fete stall table after everyone left: an open tin, paper plates, a mug",
+                "tint": "#3a3326",
+                "caption": "the stall, after everyone left · fri 5:52"
+              }
+            ]
+          },
+          {
+            "id": "a_deleted",
+            "title": "Deleted · Sunday",
+            "hidden": true,
+            "items": [
+              {
+                "id": "ph_f2",
+                "kind": "photo",
+                "src": "assets/fair2.jpg",
+                "alt": "The table at dusk: an open tin and a folded note tucked under a white mug",
+                "tint": "#2b3038",
+                "caption": "took this for the fete poster · fri 4:06. deleted sunday."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "notes",
+        "id": "notes",
+        "label": "Notes",
+        "icon": "N",
+        "notes": [
+          {
+            "id": "n_poster",
+            "title": "poster",
+            "lines": ["ask mr bell for the fete photos", "put the best one on the noticeboard monday"]
+          },
+          {
+            "id": "n_maya",
+            "title": "?",
+            "lines": ["priya keeps saying it was maya", "maya was on the tin all afternoon though", "she went really quiet after priya said it"]
+          }
+        ]
+      },
+      {
+        "type": "calendar",
+        "id": "calendar",
+        "label": "Calendar",
+        "icon": "C",
+        "days": [
+          { "id": "c_fair", "when": "Fri 3:00", "title": "Fete — year 6 stall", "note": "pack up 5:45" },
+          { "id": "c_trip", "when": "Fri 9:00", "title": "Trip money due", "note": "rick: not paid yet" }
+        ]
+      },
+      {
+        "type": "locked",
+        "id": "trip",
+        "label": "Trip list",
+        "icon": "T",
+        "code": "4172",
+        "clue": "messages/t_bell",
+        "items": [
+          {
+            "id": "l_trip",
+            "when": "friday",
+            "lines": [
+              "PAID: sam, priya, maya, 24 others",
+              "NOT PAID: rick — 20 outstanding",
+              "mr bell keeps this list in the class folder"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

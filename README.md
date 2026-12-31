@@ -1,9 +1,11 @@
-# Something's Up — a week of quiet
+# Something's Up — a phone-diegetic case game for kids
 
-A phone-diegetic case game for kids (rough target 9–13). The whole world is one phone screen.
-You are Sam. Your friend Nia has gone quiet for a week. Everything you need is on the phone:
-messages, a voice note, a deleted screenshot, notes, a calendar, and a locked journal.
-Then you have to say something to her.
+The whole world is one phone screen. Rough target 9–13. Two cases, one container:
+
+- **Something's Up** (A week of quiet) — Nia has gone quiet. Her voice note says it's fine. It isn't.
+  Noticing what a friend is *not* saying.
+- **The Missing Twenty** (Fete money, Friday) — the fete tin is twenty short and the group chat has
+  already blamed someone. Being sure, being wrong, and saying so out loud.
 
 Built from a 2026-12-30 recon brief on `Untraced: Find the Suspect`. No case text, asset, voice
 note or store frame from that game is used, and nothing about its pricing is adopted. What is
@@ -11,43 +13,48 @@ reused is the *shape*: an explorable phone, a guide that asks short questions, a
 
 ## Files
 
-- `index.html` — the phone UI and the guide strip (the only renderer).
-- `case.json` — the case, as data. **This is the point of the build:** the renderer never knows
-  the story. Swap this file and the game is a different game.
-- `logic.js` — pure rules: answer matching, the hint ladder, the stall test, case validation.
-  No DOM. Runs in Node (`module.exports`) and in the page (`window.Logic`).
-- `assets/` — the two photos (`ph1.jpg`, `ph2.jpg`) and the voice note (`nia_voice.mp3`).
-- `test.js` — `node test.js`. 57 tests over the rules, over `case.json`, over the assets it points
-  at, and a battery of 34 phrasings a kid might actually type.
-- `deploy.sh` — one-command redeploy (`deploy somethings-up "message"`).
+- `index.html` — the phone UI, the shelf and the guide strip (the only renderer; it knows no story).
+- `cases.json` — the shelf: id, file, title, blurb for the picker.
+- `cases/<id>.json` — a case as data. **This is the point of the build.** Adding a case is one JSON
+  file plus one line in the shelf; the renderer is not touched.
+- `logic.js` — pure rules: answer matching, the hint ladder, the stall test, case + shelf validation,
+  the clue resolver. No DOM. Runs in Node (`module.exports`) and in the page (`window.Logic`).
+- `assets/` — the four photos and the one voice note the cases point at.
+- `test.js` — `node test.js`. 156 tests over the rules, the shelf, both cases, the assets on disk,
+  and each case's own battery of phrasings.
+- `deploy.sh` — one-command redeploy (`deploy su "message"`).
 
 ## Run it
 
 ```bash
 cd ~/Projects/somethings-up
-python3 -m http.server 8791 --bind 127.0.0.1   # then open http://127.0.0.1:8791/index.html
+python3 -m http.server 8791 --bind 127.0.0.1   # http://127.0.0.1:8791/
 node test.js
 ```
 
-`file://` will not work — the page fetches `case.json`. Live copy:
-https://happydestiny79.github.io/somethings-up/
+`file://` will not work — the page fetches the shelf. Live copy:
+https://happydestiny79.github.io/somethings-up/ · deep link to a case: `?case=fair`, `?case=nia`.
 
 ## Case schema (smallest thing a phone UI can render)
 
 `guide.questions[]` — 3 questions, each with `accept` (alternatives; a nested array means all of
 those substrings must appear), `partial[]`, `reject[]`, and exactly 3 `hints`.
 `phone.apps[]` — types `messages | photos | notes | calendar | locked`. A `locked` app carries a
-4-digit `code` and a `clue` (`notes/<id>`); the code must be written inside the clue, and
-`Logic.validateCase` fails the build if it is not.
+4-digit `code` and a `clue`, written as `<app id>/<item id>`; the code must be stated inside the
+clue, and `Logic.validateCase` fails the build if it is not. In case one the clue is a note; in case
+two it is a line in a message thread — the same resolver, a different app.
+`tests.<question id>` — the case's own phrasings: at least 5 that must be accepted, at least 1 that
+must not. A case with a thin battery fails the build.
 
 A photo item carries `src` + `alt`; a voice message carries `voice.src` + `voice.transcript`, and
 the UI reads the real duration out of the audio metadata rather than trusting the file's number.
+`epilogue.thread` names the thread the ending lands in, so no case is hardcoded in the renderer.
 
-Renderer rules: an unknown app `type` is skipped, a question with an empty `accept` list cannot
-be solved, and the third hint stays hidden until the first two have been opened. A **named reject
-beats a right-sounding phrase** ("I'd tell her nothing at all" contains "tell her" and still loses),
-then accept, then partial, then the default nudge. Every way out of a wrong answer says something
-useful — tested, because a dead end is worse than a wrong guess.
+Renderer rules: an unknown app `type` is skipped, a question with an empty `accept` list cannot be
+solved, and the third hint stays hidden until the first two have been opened. A **named reject beats
+a right-sounding phrase** ("I'd tell her nothing at all" contains "tell her" and still loses), then
+accept, then partial, then the default nudge. Every way out of a wrong answer says something useful —
+tested, because a dead end is worse than a wrong guess.
 
 ## The ask-timing rule, implemented rather than sold
 
@@ -56,42 +63,43 @@ wrong tries on the same question — and never inside the first minute. Hints ar
 IAP, no ad, and nothing to buy. The offer appears with the price of nothing.
 
 Falsifiers: if our own players want help in the first minute, if early and late offers convert the
-same, or if the "stall" is our parser refusing a right answer. The last one is real — the accept
-lists here are deliberately generous and are tested with plausible phrasings, because a single
-exact string is how a right idea gets marked wrong. The first run of that battery missed 10 of 34
-("coach cut her", "she lost her spot", "she thought we'd laugh", "what can i do"); the lists were
-extended until all 34 read as right.
+same, or if the "stall" is our parser refusing a right answer. The last one is real. Case one's
+first phrasing battery missed **10 of 34** ("coach cut her", "she lost her spot", "she thought we'd
+laugh", "what can i do"); the accept lists were extended until all 34 read as right, and that battery
+now ships *inside the case file* so the next case cannot regress it.
 
 ## Verified (headless probes, 2026-12-30)
 
-- `node test.js` → 57/57, including that `case.json` validates, that the journal code is stated
-  in its own clue, that every referenced asset is on disk, and that 34 kid phrasings read right.
-- Live browser: boot, all 5 apps, thread bubbles, voice note replay counter (3 replays) and its
-  transcript, deleted-album screenshot, wrong lock code, unlock with the clue code.
+- `node test.js` → **156/156**: rules, the shelf, both cases validate, every referenced asset is on
+  disk, every lock is openable from its own clue, every epilogue has a thread to land in, and every
+  phrasing each case ships reads the way it says it does.
+- Shelf: two cards render, picking disables the answer box and the hint button, a real click loads
+  the case, `?case=fair` and `?case=nia` deep-link, `‹ all cases` returns, and the URL survives.
+- Case two end-to-end in a real browser: unlock the trip list with `4172` (the code is a line in
+  Mr Bell's message), both photos load at 1024×1024, all three answers accept, the accepted words
+  land in the *group chat* thread, the closing card shows.
+- Case one still runs end-to-end after the refactor: 3 threads, voice row, `0225` unlock, answers.
+- Back button steps up one screen (album → album list → phone), not straight home.
 - Hint gate: disabled at 35 s with 2 rejects, enabled at 65 s, ladder reveals 1 → 2 → 3, then
   "No more hints". Nothing is revealed before a stall.
-- Ending: the accepted answer is appended to the Nia thread as Sam's own words, Nia replies, the
-  closing card shows.
+- Start card shows on a fresh load; a real tap dismisses it.
 - Mobile 390×844: no horizontal overflow, no control outside the viewport, real click registers.
-- Photos: both files load at 1024×1024, render at 154 px in the 2-up grid, and the case file is
-  tested against the disk — a missing photo or a missing `alt` fails `node test.js`.
-- Start card: shows on a fresh load, and a real tap at 390x844 dismisses it and makes the phone usable.
-- Voice row: click plays, the icon flips to pause, the transcript appears, "played 1x" ticks, and the
-  duration label falls back to the case file when metadata is unavailable.
 
 ## Not verified
 
-- No human has played it. A kid should be the one to say whether question 3 feels fair.
+- No human has played either case. A kid should be the one to say whether question 3 feels fair.
 - **The audio has never been heard.** The file is valid (`ffprobe`: 3.24 s, 128 kbps, mono) and the
   row works, but this headless browser never leaves `readyState 0` for either mp3 or wav — its media
   pipeline has no output device, so playback cannot be verified here. Whoever tests should play it
   and judge the voice; if it sounds wrong for a 12-year-old, switch the TTS voice (the config already
   carries `edge: en-US-AriaNeural` as an alternative to the xAI default) and re-run `deploy su`.
-- The two photos are generated in-house (the Cursor-first art rule was retired 2026-12-30), and
-  they show objects, not people: one dropped shoe and a gym bag on a scuffed floor, and three pairs
-  of sneakers on a sunny curb for "the three of us". No faces, so no uncanny kid likenesses in a
+  Case two has no voice note at all — text only, deliberately, until the voice question is settled.
+- Photos are generated in-house (the Cursor-first art rule was retired 2026-12-30) and show objects,
+  not people: a dropped shoe and a gym bag, three pairs of sneakers on a curb, a fete table after
+  everyone left, and a tin with a note under a mug. No faces, so no uncanny AI kid likenesses in a
   game about a kid.
-- The roster clue stays DOM text in a monospace frame, not a generated image. Image models cannot
-  hold a legible name and a dash on the right line, and the clue has to be readable to be a clue.
+- Two clues stay DOM text in monospace frames, not generated images: the roster line and the trip
+  list. Image models cannot hold a legible name and a dash on the right line, and a clue that cannot
+  be read is not a clue.
 - Answer matching is generous by design and will still miss phrasings nobody wrote down. Every
   reject offers a way forward, and hints are free, so a miss cannot block or charge a player.

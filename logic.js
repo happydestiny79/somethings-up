@@ -167,6 +167,40 @@
     });
 
     if (!c || !c.epilogue || !(c.epilogue.lines || []).length) e.push('epilogue missing');
+    if (c && c.epilogue && !c.epilogue.thread) e.push('epilogue.thread missing — it has to name the thread it lands in');
+
+    // Every case ships its own phrasings: a case that cannot show 5 ways to be right is not finished.
+    var tests = (c && c.tests) || {};
+    var seenT = {};
+    qs.forEach(function (q) {
+      var t = tests[q.id];
+      if (!t) { e.push(q.id + ': no tests block'); return; }
+      seenT[q.id] = 1;
+      if (!t.accept || t.accept.length < 5) e.push(q.id + ': needs at least 5 accepted phrasings in tests');
+      (t.accept || []).forEach(function (p) { if (!p || typeof p !== 'string') e.push(q.id + ': bad test phrasing'); });
+      if (!t.reject || !t.reject.length) e.push(q.id + ': needs at least 1 rejected phrasing in tests');
+    });
+    Object.keys(tests).forEach(function (k) {
+      if (!seenT[k]) e.push('tests block for unknown question ' + k);
+    });
+
+    return { ok: e.length === 0, errors: e };
+  }
+
+  // cases.json is the shelf: unique ids, every file listed once.
+  function validateManifest(m) {
+    var e = [];
+    var list = (m && m.cases) || [];
+    if (list.length < 1) e.push('manifest has no cases');
+    var seen = {};
+    list.forEach(function (c) {
+      if (!c.id) e.push('case entry without id');
+      if (seen[c.id]) e.push('duplicate case id ' + c.id);
+      seen[c.id] = 1;
+      if (!c.file) e.push(c.id + ': no file');
+      if (!c.title) e.push(c.id + ': no title');
+      if (!c.blurb) e.push(c.id + ': no blurb for the picker');
+    });
     return { ok: e.length === 0, errors: e };
   }
 
@@ -180,6 +214,7 @@
     clueItem: clueItem,
     clueText: clueText,
     validateCase: validateCase,
+    validateManifest: validateManifest,
     MIN_WORDS: MIN_WORDS,
     MIN_SECONDS: MIN_SECONDS,
     STALL_OPENS: STALL_OPENS,

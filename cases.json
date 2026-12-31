@@ -1,0 +1,20 @@
+{
+  "cases": [
+    {
+      "id": "nia",
+      "file": "nia.json",
+      "title": "Something's Up",
+      "subtitle": "A week of quiet",
+      "blurb": "Nia has gone quiet. Her voice note says it's fine. It isn't.",
+      "about": "Noticing what a friend is not saying."
+    },
+    {
+      "id": "fair",
+      "file": "fair.json",
+      "title": "The Missing Twenty",
+      "subtitle": "Fete money, Friday",
+      "blurb": "The fete tin is twenty short and the group chat has already blamed someone.",
+      "about": "Being sure, being wrong, and saying so out loud."
+    }
+  ]
+}
