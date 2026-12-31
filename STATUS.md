@@ -72,10 +72,15 @@ whether question 3 feels unfair.
 voice note sounds like a 12-year-old and whether question 3 feels unfair. After that: a third case
 (needs new art) or whatever the playtest says is wrong.
 
-Ready gate: **not met**. Live URL loads and the full loop is playable, but no check ran on pull
-requests until this PR and the screenshot artifacts do not exist yet. Name it in `STATUS.md` rather
-than opening the playtest issue early.
+Ready gate: **met** — live URL loads, `verify` is green on `main`, and CI plays the full loop on the
+live URL. The single `Ready for playtest` issue is [#17](https://github.com/happydestiny79/somethings-up/issues/17).
 
 ## Overnight — 2026-12-31
-- Grok Bot lane opened via issue #11: CI screenshots for the two-viewport full loop (390×844 @2x and 1440×900, non-blank assertions, artifact). Voice fix PR #2 is merged; next is the CI screenshot job.
-- No Grok PR yet; merge only when checks are green.
+
+- Grok Bot lane opened via issue #11 (CI screenshots for the two-viewport full loop, non-blank
+  assertions, artifact). **That work landed independently first, in PR #3:** `qa/live_smoke.py` +
+  `.github/workflows/live.yml` already wait for the deploy, play both cases on the live URL, assert
+  the two viewport shots are over 20 KB each, and upload them as the `shots` artifact. So the lane as
+  written has nothing left to build — see the note on #11. Whoever owns the repo next should either
+  point that lane at something new or close it.
+- No Grok PR yet; merge only when checks are green (unchanged).
