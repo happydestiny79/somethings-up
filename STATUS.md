@@ -29,12 +29,14 @@ _Updated: 2026-12-31 (04:45) by Hermes (Zimmy), overnight run_
 
 ## Test results
 
-- Suite: `node test.js` — **173 passed / 0 failed** (Node v22.22.2, green in CI since PR #1)
+- Suite: `node test.js` — **180 passed / 0 failed** (Node v22.22.2, green in CI since PR #1)
 - Screenshots: `live.yml` uploads `shots` after each merge — phone 390×844 @2x (137 KB) and desktop
   1440×900 (126 KB). A frame under 20 KB fails the run instead of being attached as a pass.
   Latest run: https://github.com/happydestiny79/somethings-up/actions/runs/52903350780
 - The live job also plays the game: both cases solved end to end on the live URL, a resume check
   (half-play, reload, expect question 2 back) and a keyboard-only check (Tab, Enter, type, Enter)
+- Fairness: `node qa/fairness.js` — **594/594 shipped phrasings accepted however they are typed**
+  (capitals, punctuation, wrappers), 0 wrong answers accepted, in CI on every PR
 - Device: not device-tested yet
 
 ## Known bugs
@@ -44,9 +46,8 @@ _Updated: 2026-12-31 (04:45) by Hermes (Zimmy), overnight run_
   heard it**; this machine's headless browser never decodes audio (`readyState` stays 0), so it can
   only be judged by ear. Reproduce: play the voice row in case 1's Nia thread.
 
-- Nothing known that a player would hit. Two rough edges: the *start over* button sits inside a
-  clickable case card (not ideal for a screen reader), and a third case needs new art, so it is
-  deliberately not built overnight.
+- Two rough edges, neither player-facing: the *start over* button sits inside a clickable case card
+  (not ideal for a screen reader), and `ph2.jpg` is 137 KB because the concrete carries detail.
 
 ## Next step
 

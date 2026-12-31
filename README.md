@@ -39,7 +39,7 @@ smoke run plays question 1 with the keyboard only, so this cannot silently rot.
 
 ## CI
 
-- `verify.yml` — `node test.js` on every `pull_request`. This is the merge gate.
+- `verify.yml` — `node test.js` and `node qa/fairness.js` on every `pull_request`. This is the merge gate.
 - `live.yml` — after a push to `main`: waits for Pages to serve this commit's `build` marker (Pages
   propagates file by file, so a green deploy job is not proof the page is live), then runs
   `qa/live_smoke.py` against the live URL and uploads `shots` (phone 390×844 @2x, desktop 1440×900).
@@ -92,6 +92,20 @@ wrong tries, the hints opened, the answers given, and elapsed time. The shelf th
 *not started* / *in progress · question N of 3* / *finished — tap to play again*, with a **start
 over** control on any case that has progress. A kid who closes the tab comes back to question 2, not
 to the beginning. Storage is best-effort: in private mode the game plays fine and just forgets.
+
+## Measuring the bet
+
+`node qa/fairness.js` replays every phrasing a case ships through the matcher, mutated:
+
+- **same answer, different typing** — capitals, punctuation, double spaces, a missing apostrophe,
+  "i think …" / "maybe …" wrappers. **100% (594/594)** must be accepted, and CI fails if not.
+- **typo or truncation** — a dropped letter, two swapped letters, the first three words. Currently
+  **27% (45/169)**, reported only: a nudge is a fine reply to "she didn't make", because that does not
+  say what happened.
+- **bad answers that slipped through** — every phrase a case says must lose, wrapped: **0**.
+- **cross-question bleed** — **6**, all in case 2 ("nobody took it" is a fair answer to both *where did
+  it go* and *what do you post*). Report-only, so a future case cannot add a genuinely wrong one
+  unnoticed.
 
 ## The ask-timing rule, implemented rather than sold
 
