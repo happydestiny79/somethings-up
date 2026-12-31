@@ -1,0 +1,23 @@
+name: verify
+
+# The pull_request trigger is the point: without it a PR page says "no checks reported"
+# and the work merges unverified. Keep this the same command the repo is tested with.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rules, shelf and both case files
+        run: node test.js
