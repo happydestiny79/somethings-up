@@ -19,7 +19,8 @@ reused is the *shape*: an explorable phone, a guide that asks short questions, a
   file plus one line in the shelf; the renderer is not touched.
 - `logic.js` — pure rules: answer matching, the hint ladder, the stall test, case + shelf validation,
   the clue resolver. No DOM. Runs in Node (`module.exports`) and in the page (`window.Logic`).
-- `assets/` — the four photos and the one voice note the cases point at.
+- `assets/` — the four photos and the one voice note the cases point at (`nia_voice.mp3`, US child
+  voice via `edge-tts`).
 - `test.js` — `node test.js`. 156 tests over the rules, the shelf, both cases, the assets on disk,
   and each case's own battery of phrasings.
 - `deploy.sh` — one-command redeploy (`deploy su "message"`).
@@ -88,11 +89,12 @@ now ships *inside the case file* so the next case cannot regress it.
 ## Not verified
 
 - No human has played either case. A kid should be the one to say whether question 3 feels fair.
-- **The audio has never been heard.** The file is valid (`ffprobe`: 3.24 s, 128 kbps, mono) and the
-  row works, but this headless browser never leaves `readyState 0` for either mp3 or wav — its media
-  pipeline has no output device, so playback cannot be verified here. Whoever tests should play it
-  and judge the voice; if it sounds wrong for a 12-year-old, switch the TTS voice (the config already
-  carries `edge: en-US-AriaNeural` as an alternative to the xAI default) and re-run `deploy su`.
+- **The audio has still not been heard by a human.** It is now a US voice — `en-US-AnaNeural`, a
+  female US *child* voice, generated free with `edge-tts` (6.00 s, 48 kbps, mono). The file is valid
+  and the row works, but this headless browser never leaves `readyState 0` for any audio — its media
+  pipeline has no output device — so playback cannot be verified here. Whoever tests should play it
+  and judge it; regenerate with:
+  `~/.local/bin/edge-tts --voice en-US-AnaNeural --rate=-10% --pitch=-2Hz --text "It's fine. Honestly. Don't worry about it." --write-media assets/nia_voice.mp3`
   Case two has no voice note at all — text only, deliberately, until the voice question is settled.
 - Photos are generated in-house (the Cursor-first art rule was retired 2026-12-30) and show objects,
   not people: a dropped shoe and a gym bag, three pairs of sneakers on a curb, a fair booth table after

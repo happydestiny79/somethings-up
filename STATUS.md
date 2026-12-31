@@ -21,20 +21,21 @@ _Updated: 2026-12-30 by Hermes (Zimmy), overnight run_
 ## Test results
 
 - Suite: `node test.js` — **172 passed / 0 failed** (local, Node v22.22.2)
-- CI run: added by this PR — the first run of the new job on its own PR is the proof it works
+- CI run: green on PR #1 (`verify`, 5 s) and on the merge commit to `main`
 - Screenshots: none yet — the two-viewport CI screenshot job is the next PR after this one
 - Device: not device-tested yet
 
 ## Known bugs
 
-- **The voice note reads British.** It is the xAI default voice. Fix in flight: regenerate with a
-  free US voice (`edge-tts --voice en-US-AnaNeural`), no spend. Reproduce: play the voice row in
-  case 1's Nia thread.
-- Nothing else known.
+- **No bug noticed by a human yet** — nobody has played either case end to end on a device.
+- The voice note is a US child voice (`en-US-AnaNeural`, free via `edge-tts`) but **no human has
+  heard it**; this machine's headless browser never decodes audio (`readyState` stays 0), so it can
+  only be judged by ear. Reproduce: play the voice row in case 1's Nia thread.
 
 ## Next step
 
-Replace the voice note with a US voice, then add the CI screenshot job.
+Add the CI screenshot + smoke job (phone 390×844 and desktop 1440×900 artifacts against the live
+URL), because that is the last missing gate condition.
 
 Ready gate: **not met**. Live URL loads and the full loop is playable, but no check ran on pull
 requests until this PR and the screenshot artifacts do not exist yet. Name it in `STATUS.md` rather
