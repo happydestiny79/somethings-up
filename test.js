@@ -128,7 +128,22 @@ MANIFEST.cases.forEach(function (m) {
   ok(m.id + ': epilogue closing is written', (c.epilogue.closing || '').length > 20);
 });
 
-/* ---------- 7. the wording stays American, and currency stays dollars ---------- */
+/* ---------- 7. the assets stay light enough for school wifi ---------- */
+var assetBytes = 0;
+var assetList = fs.readdirSync(path.join(__dirname, 'assets'));
+assetList.forEach(function (f) {
+  var size = fs.statSync(path.join(__dirname, 'assets', f)).size;
+  assetBytes += size;
+  ok('asset under 200 KB: ' + f, size <= 200 * 1024, Math.round(size / 1024) + ' KB');
+});
+ok('every asset is referenced by a case',
+  assetList.every(function (f) {
+    return JSON.stringify(cases).indexOf('assets/' + f) !== -1;
+  }), assetList.join(', '));
+ok('total asset weight under 400 KB', assetBytes <= 400 * 1024,
+  Math.round(assetBytes / 1024) + ' KB across ' + assetList.length + ' files');
+
+/* ---------- 8. the wording stays American, and currency stays dollars ---------- */
 MANIFEST.cases.forEach(function (m) {
   var raw = fs.readFileSync(path.join(__dirname, 'cases', m.file), 'utf8');
   ['£', 'fete', 'Fete', 'Year 6', 'noticeboard', 'practise', 'Mum', 'queue'].forEach(function (bad) {
@@ -136,7 +151,7 @@ MANIFEST.cases.forEach(function (m) {
   });
 });
 
-/* ---------- 8. a broken case is caught, not shipped ---------- */
+/* ---------- 9. a broken case is caught, not shipped ---------- */
 var broken = JSON.parse(JSON.stringify(A));
 broken.guide.questions[0].accept = [];
 ok('empty accept list is caught', L.validateCase(broken).ok === false);

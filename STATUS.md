@@ -23,6 +23,7 @@ _Updated: 2026-12-31 (04:45) by Hermes (Zimmy), overnight run_
   ("where the money was — \"it was under mr bell's mug\""), then the case's closing line, then *Read it
   again* / *All cases*.
 - **Keyboard-only play** — open a case and answer without a mouse; live smoke checks it every merge.
+- **320 KB of assets in total** — the whole game loads on school wifi. Budget enforced by the suite.
 - Two cases, both finishable, both with an ending recap of the player's own words.
 - Not playable yet: a third case, and no audio confirmed by ear (see Known bugs).
 
@@ -44,8 +45,8 @@ _Updated: 2026-12-31 (04:45) by Hermes (Zimmy), overnight run_
   only be judged by ear. Reproduce: play the voice row in case 1's Nia thread.
 
 - Nothing known that a player would hit. Two rough edges: the *start over* button sits inside a
-  clickable case card (not ideal for a screen reader), and a third case would need new art, so it is
-  deliberately not built.
+  clickable case card (not ideal for a screen reader), and a third case needs new art, so it is
+  deliberately not built overnight.
 
 ## Next step
 
