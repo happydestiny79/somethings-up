@@ -67,6 +67,14 @@ a right-sounding phrase** ("I'd tell her nothing at all" contains "tell her" and
 accept, then partial, then the default nudge. Every way out of a wrong answer says something useful —
 tested, because a dead end is worse than a wrong guess.
 
+## Progress
+
+Saved per case in `localStorage` under `su:<case id>`: question index, which items were opened, the
+wrong tries, the hints opened, the answers given, and elapsed time. The shelf therefore reads
+*not started* / *in progress · question N of 3* / *finished — tap to play again*, with a **start
+over** control on any case that has progress. A kid who closes the tab comes back to question 2, not
+to the beginning. Storage is best-effort: in private mode the game plays fine and just forgets.
+
 ## The ask-timing rule, implemented rather than sold
 
 A hint is offered only after the session shows a stall: the same thing opened three times, or two

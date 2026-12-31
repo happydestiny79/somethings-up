@@ -16,14 +16,20 @@ _Updated: 2026-12-30 by Hermes (Zimmy), overnight run_
 - **The Missing Twenty** (case 2) — shelf → fair booth phone → group chat, both photos, locked trip
   list (`4172`, the code is a line in Mr Bell's message) → three questions → the ending lands in the
   group chat.
+- **Resume** — closing the tab and coming back restores the question you were on, the items you had
+  opened, the hints you had used and the answers you had given. The shelf shows not started / in
+  progress / finished, with a *start over* on any case that has progress.
 - Not playable yet: a third case, and no audio confirmed by ear (see Known bugs).
 
 ## Test results
 
 - Suite: `node test.js` — **172 passed / 0 failed** (local, Node v22.22.2)
 - CI run: green on PR #1 (`verify`, 5 s), PR #2 (`verify`, 7 s), and on both merge commits to `main`
-- Screenshots: `live.yml` uploads `shots` (phone 390×844 @2x, desktop 1440×900) after each merge —
-  a frame under 20 KB fails the run instead of being attached as a pass
+- Screenshots: `live.yml` uploads `shots` after each merge — phone 390×844 @2x and desktop
+  1440×900, a frame under 20 KB fails the run instead of being attached as a pass. Latest:
+  https://github.com/happydestiny79/somethings-up/actions/runs/52902506023 (137 KB + 126 KB,
+  both cases solved on the live site)
+- The live job also covers resume: it half-plays case 1, reloads, and expects question 2 back
 - Device: not device-tested yet
 
 ## Known bugs
@@ -38,8 +44,8 @@ _Updated: 2026-12-30 by Hermes (Zimmy), overnight run_
 
 ## Next step
 
-Play it on a device and judge the voice; then the next slice is progress saving (a kid who closes
-the tab should not lose the case).
+Play it on a device and judge the voice. Next slice if it is wanted: a short "what you noticed"
+recap on the ending card, built from the answers the player already typed.
 
 Ready gate: **not met**. Live URL loads and the full loop is playable, but no check ran on pull
 requests until this PR and the screenshot artifacts do not exist yet. Name it in `STATUS.md` rather
