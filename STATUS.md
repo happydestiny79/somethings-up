@@ -84,3 +84,5 @@ live URL. The single `Ready for playtest` issue is [#17](https://github.com/happ
   written has nothing left to build — see the note on #11. Whoever owns the repo next should either
   point that lane at something new or close it.
 - No Grok PR yet; merge only when checks are green (unchanged).
+
+- 00:36 EST — Grok lane #11 closed: live smoke + two-viewport screenshot CI landed in merged PR #3 (3066c25b); no open PR.
