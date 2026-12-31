@@ -53,6 +53,12 @@ smoke run plays question 1 with the keyboard only, so this cannot silently rot.
   `qa/live_smoke.py` against the live URL and uploads `shots` (phone 390×844 @2x, desktop 1440×900).
   A shot under 20 KB fails the run rather than being attached as evidence.
 
+## Playtesting
+
+`PLAYTEST.md` is the sheet for whoever sits with the kid: what to say (almost nothing), what to write
+down (their words before they type them), the five specific things to look at, and the falsifiers that
+would prove the design wrong. Notes go at the bottom of that file.
+
 ## Run it
 
 ```bash
