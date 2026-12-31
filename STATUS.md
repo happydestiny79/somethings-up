@@ -22,6 +22,7 @@ _Updated: 2026-12-30 by Hermes (Zimmy), overnight run_
 - **Ending recap** — the closing card lists the player's own three answers under short labels
   ("where the money was — \"it was under mr bell's mug\""), then the case's closing line, then *Read it
   again* / *All cases*.
+- **Keyboard-only play** — open a case and answer without a mouse; live smoke checks it every merge.
 - Not playable yet: a third case, and no audio confirmed by ear (see Known bugs).
 
 ## Test results
@@ -47,8 +48,8 @@ _Updated: 2026-12-30 by Hermes (Zimmy), overnight run_
 
 ## Next step
 
-Play it on a device and judge the voice. Next slice if wanted: keyboard-only play and a
-`prefers-reduced-motion` pass, then a third case (which needs new art, so it waits for a go-ahead).
+Play it on a device and judge the voice. A third case needs new art, so it waits for a go-ahead
+rather than being generated overnight.
 
 Ready gate: **not met**. Live URL loads and the full loop is playable, but no check ran on pull
 requests until this PR and the screenshot artifacts do not exist yet. Name it in `STATUS.md` rather

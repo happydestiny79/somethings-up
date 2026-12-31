@@ -27,6 +27,14 @@ reused is the *shape*: an explorable phone, a guide that asks short questions, a
   the two viewport screenshots. CI evidence, not a local check.
 - `deploy.sh` — one-command redeploy (`deploy su "message"`).
 
+## Accessibility
+
+Everything a player has to click is a real control for a keyboard and a screen reader: cards, tiles,
+threads, albums and voice rows take `Tab` and activate on `Enter`/`Space`, the pin pad announces
+"digit 4" / "clear" / "delete last digit", answer feedback is a `role="status"` live region, there is
+a visible `:focus-visible` ring, and `prefers-reduced-motion` turns off the pin-pad shake. The live
+smoke run plays question 1 with the keyboard only, so this cannot silently rot.
+
 ## CI
 
 - `verify.yml` — `node test.js` on every `pull_request`. This is the merge gate.

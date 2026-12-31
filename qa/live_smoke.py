@@ -150,6 +150,34 @@ def resume_check(page, url, case):
     page.evaluate("() => window.__game.clearAll()")
 
 
+def keyboard_check(page, url, case):
+    """Open a case and answer question 1 using the keyboard only."""
+    page.goto(url + "?nointro=1", wait_until="domcontentloaded")
+    page.evaluate("() => window.__game.clearAll()")
+    page.goto(url + "?nointro=1", wait_until="domcontentloaded")
+    page.wait_for_selector(".casecard", timeout=15000)
+    page.keyboard.press("Tab")
+    focused = page.evaluate("() => document.activeElement.className")
+    if "casecard" not in focused:
+        fail("first Tab did not land on a case card (got %r)" % focused)
+        return
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(1200)
+    if not page.evaluate("() => window.__game.state.case"):
+        fail("Enter on a case card did not open the case")
+        return
+    page.focus("#answer")
+    page.keyboard.type(case["tests"]["q1"]["accept"][0])
+    page.keyboard.press("Enter")          # the answer form submits on Enter
+    page.wait_for_timeout(1300)
+    fb = page.evaluate("() => document.getElementById('fb').className")
+    if fb != "ok":
+        fail("keyboard-only answer was not accepted (fb=%s)" % fb)
+    else:
+        print("keyboard: opened a case and answered question 1 with no mouse")
+    page.evaluate("() => window.__game.clearAll()")
+
+
 def shots(pw, url, out_dir, settle):
     for name, width, height, dsf, touch in VIEWS:
         browser = pw.chromium.launch()
@@ -207,6 +235,7 @@ def main():
             page = browser.new_page(viewport={"width": 1200, "height": 900})
             smoke(page, args.url, cases)
             resume_check(page, args.url, cases[0][1])
+            keyboard_check(page, args.url, cases[0][1])
         finally:
             browser.close()
         shots(pw, args.url, out_dir, args.settle)
