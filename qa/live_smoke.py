@@ -178,6 +178,30 @@ def keyboard_check(page, url, case):
     page.evaluate("() => window.__game.clearAll()")
 
 
+def nudge_check(page, url, settle_seconds=3):
+    """Say nothing, and the game should say the one thing an adult would say."""
+    page.goto(url + "?case=nia&nointro=1&nudge=%s" % settle_seconds, wait_until="domcontentloaded")
+    page.evaluate("() => window.__game.clearAll()")
+    page.goto(url + "?case=nia&nointro=1&nudge=%s" % settle_seconds, wait_until="domcontentloaded")
+    page.wait_for_selector(".tile", timeout=15000)
+    if "no order" in page.evaluate("() => document.getElementById('intro').textContent"):
+        fail("the nudge was there before the player had a chance to look around")
+        return
+    page.wait_for_timeout(int(settle_seconds * 1000) + 1200)
+    text = page.evaluate("() => document.getElementById('intro').textContent")
+    if "no order" not in text:
+        fail("sitting on an untouched phone never produced the nudge (%r)" % text[:60])
+        return
+    print("nudge: offered after %ss of nothing (%r)" % (settle_seconds, text[:46]))
+    page.evaluate("() => window.__game.openApp('notes')")
+    page.wait_for_timeout(500)
+    if "no order" in page.evaluate("() => document.getElementById('intro').textContent"):
+        fail("the nudge stayed on screen after the player started exploring")
+    else:
+        print("nudge: went quiet once the player opened something")
+    page.evaluate("() => window.__game.clearAll()")
+
+
 def hint_check(page, url, case):
     """The rule the game actually sells: no help until a real stall, and never in the first minute.
 
@@ -301,6 +325,7 @@ def main():
             smoke(page, args.url, cases)
             resume_check(page, args.url, cases[0][1])
             keyboard_check(page, args.url, cases[0][1])
+            nudge_check(page, args.url)
             if not args.skip_hints:
                 hint_check(page, args.url, cases[0][1])
         finally:
