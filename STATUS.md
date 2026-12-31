@@ -37,6 +37,8 @@ _Updated: 2026-12-31 (04:45) by Hermes (Zimmy), overnight run_
   (half-play, reload, expect question 2 back) and a keyboard-only check (Tab, Enter, type, Enter)
 - Fairness: `node qa/fairness.js` — **594/594 shipped phrasings accepted however they are typed**
   (capitals, punctuation, wrappers), 0 wrong answers accepted, in CI on every PR
+- Hint gate: checked in the live run with a real clock — nothing at the start, nothing at ~5 s with
+  two wrong tries, offered after 60 s of stall, ladder 1 → 2 → 3, then "No more hints"
 - Device: not device-tested yet
 
 ## Known bugs

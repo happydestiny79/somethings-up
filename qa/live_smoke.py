@@ -178,6 +178,69 @@ def keyboard_check(page, url, case):
     page.evaluate("() => window.__game.clearAll()")
 
 
+def hint_check(page, url, case):
+    """The rule the game actually sells: no help until a real stall, and never in the first minute.
+
+    Runs the real clock — ~70 s — because faking the timer would check nothing.
+    """
+    page.goto(url + "?case=nia&nointro=1", wait_until="domcontentloaded")
+    page.evaluate("() => window.__game.clearAll()")
+    page.goto(url + "?case=nia&nointro=1", wait_until="domcontentloaded")
+    page.wait_for_selector(".tile", timeout=15000)
+
+    if not page.evaluate("() => document.getElementById('hintbtn').disabled"):
+        fail("a hint was offered before any stall")
+        return
+    print("hints: offered nothing at the start")
+
+    # two wrong tries: a stall, but still inside the first minute
+    for _ in range(2):
+        page.fill("#answer", "zzz not an answer zzz")
+        page.click("#send")
+        page.wait_for_timeout(700)
+    if not page.evaluate("() => document.getElementById('hintbtn').disabled"):
+        fail("a hint was offered inside the first minute")
+        return
+    print("hints: still withheld at ~5 s with two wrong tries")
+
+    # wait out the minute with the same stall in place
+    waited = 0
+    while waited < 75:
+        page.wait_for_timeout(5000)
+        waited += 5
+        enabled = page.evaluate("() => !document.getElementById('hintbtn').disabled")
+        if enabled:
+            break
+    if not enabled:
+        fail("no hint offered after %s s of a real stall" % waited)
+        return
+    print("hints: offered after %s s of a real stall" % waited)
+
+    page.click("#hintbtn")
+    page.wait_for_timeout(400)
+    first = page.evaluate("() => document.querySelectorAll('#hintbox .hint').length")
+    if first != 1:
+        fail("first hint did not appear (got %s rungs)" % first)
+        return
+    # the third rung must stay shut until the first two are open
+    page.click("#hintbtn")
+    page.wait_for_timeout(400)
+    second = page.evaluate("() => document.querySelectorAll('#hintbox .hint').length")
+    if second != 2:
+        fail("second hint did not appear (got %s rungs)" % second)
+        return
+    page.click("#hintbtn")
+    page.wait_for_timeout(400)
+    third = page.evaluate("() => document.querySelectorAll('#hintbox .hint').length")
+    label = page.evaluate("() => document.getElementById('hintbtn').textContent")
+    if third != 3:
+        fail("third hint did not appear (got %s rungs)" % third)
+    if "no more" not in label.lower():
+        fail("the ladder did not stop at three (button says %r)" % label)
+    print("hints: ladder revealed 1 -> 2 -> 3 then %r" % label)
+    page.evaluate("() => window.__game.clearAll()")
+
+
 def shots(pw, url, out_dir, settle):
     for name, width, height, dsf, touch in VIEWS:
         browser = pw.chromium.launch()
@@ -211,6 +274,8 @@ def main():
     ap.add_argument("--out", default="qa/out")
     ap.add_argument("--settle", type=float, default=2.5)
     ap.add_argument("--timeout", type=int, default=300)
+    ap.add_argument("--skip-hints", action="store_true",
+                    help="skip the ~70 s hint-gate check (local iteration only)")
     args = ap.parse_args()
 
     if "localhost" in args.url or "127.0.0.1" in args.url:
@@ -236,6 +301,8 @@ def main():
             smoke(page, args.url, cases)
             resume_check(page, args.url, cases[0][1])
             keyboard_check(page, args.url, cases[0][1])
+            if not args.skip_hints:
+                hint_check(page, args.url, cases[0][1])
         finally:
             browser.close()
         shots(pw, args.url, out_dir, args.settle)

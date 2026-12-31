@@ -25,8 +25,9 @@ reused is the *shape*: an explorable phone, a guide that asks short questions, a
   `ffmpeg -i in.jpg -vf scale=1024:-2 -q:v 6 out.jpg` before adding it.
 - `test.js` — `node test.js`. 156 tests over the rules, the shelf, both cases, the assets on disk,
   and each case's own battery of phrasings.
-- `qa/live_smoke.py` — drives the **deployed** site through every case in a real browser and writes
-  the two viewport screenshots. CI evidence, not a local check.
+- `qa/live_smoke.py` — drives the **deployed** site through every case in a real browser, checks
+  resume, keyboard-only play and the hint gate with a real 60 s clock, then writes the two viewport
+  screenshots. CI evidence, not a local check.
 - `deploy.sh` — one-command redeploy (`deploy su "message"`).
 
 ## Accessibility
@@ -131,8 +132,9 @@ now ships *inside the case file* so the next case cannot regress it.
   land in the *group chat* thread, the closing card shows.
 - Case one still runs end-to-end after the refactor: 3 threads, voice row, `0225` unlock, answers.
 - Back button steps up one screen (album → album list → phone), not straight home.
-- Hint gate: disabled at 35 s with 2 rejects, enabled at 65 s, ladder reveals 1 → 2 → 3, then
-  "No more hints". Nothing is revealed before a stall.
+- Hint gate: verified **with a real clock** in the live run — nothing offered at the start, still
+  withheld at ~5 s with two wrong tries, offered after 60 s of a stall, ladder reveals 1 → 2 → 3,
+  then "No more hints".
 - Start card shows on a fresh load; a real tap dismisses it.
 - Mobile 390×844: no horizontal overflow, no control outside the viewport, real click registers.
 
