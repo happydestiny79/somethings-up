@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="build" content="2026-12-31.4">
+<meta name="build" content="2026-12-31.5">
 <title>Something's Up — a week of quiet</title>
 <style>
   :root{
@@ -12,6 +12,8 @@
     --ok:#3ddc97; --warn:#ffcf5c; --bad:#ff6b6b; --accent:#7ee0c0;
   }
   *{box-sizing:border-box}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
   html,body{margin:0;height:100%}
   body{
     background:radial-gradient(1200px 700px at 50% -10%,#18202c 0%,var(--bg) 60%);
@@ -132,7 +134,7 @@
       <input id="answer" placeholder="say it in your own words" aria-label="Your answer">
       <button id="send" type="submit">Say it</button>
     </form>
-    <div id="fb"></div>
+    <div id="fb" aria-live="polite" role="status"></div>
     <div id="hintrow">
       <button id="hintbtn" type="button" disabled>Need a nudge?</button>
       <span id="hintwhy">free — unlocks once you are stuck</span>
@@ -156,7 +158,7 @@
   <button id="toShelf" type="button">All cases</button>
 </div></div>
 
-<script src="logic.js?v=15"></script>
+<script src="logic.js?v=16"></script>
 <script>
 (function(){
   'use strict';
@@ -204,6 +206,15 @@
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch];
     });
   }
+  // Anything that looks like a button should behave like one for a keyboard and a screen reader.
+  function activate(node, fn) {
+    node.setAttribute('role', 'button');
+    node.tabIndex = 0;
+    node.addEventListener('click', fn);
+    node.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') { ev.preventDefault(); fn(ev); }
+    });
+  }
   function el(tag, cls, txt) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -248,7 +259,7 @@
         });
         status.appendChild(restart);
       }
-      card.addEventListener('click', function () { openCase(entry.id); });
+      activate(card, function () { openCase(entry.id); });
       sc.appendChild(card);
     });
     $('qnum').textContent = 'pick';
@@ -323,14 +334,12 @@
     var g = el('div', 'grid');
     S.c.phone.apps.forEach(function (a) {
       var t = el('div', 'tile');
-      t.setAttribute('role', 'button');
-      t.setAttribute('tabindex', '0');
       t.dataset.app = a.id;
       var gl = el('div', 'glyph', a.icon || a.label[0]);
       t.appendChild(gl);
       t.appendChild(el('span', null, a.label));
       if (a.badge) t.appendChild(el('div', 'badge', a.badge));
-      t.addEventListener('click', function () { openApp(a.id); });
+      activate(t, function () { openApp(a.id); });
       g.appendChild(t);
     });
     sc.appendChild(g);
@@ -385,7 +394,7 @@
         w.appendChild(when);
         r.appendChild(w);
         r.appendChild(el('div', 'prev', last ? (last.text || 'voice message') : ''));
-        r.addEventListener('click', function () { S.thread = t.id; bump('thread:' + t.id); renderApp(); });
+        activate(r, function () { S.thread = t.id; bump('thread:' + t.id); renderApp(); });
         sc.appendChild(r);
       });
       return;
@@ -399,7 +408,7 @@
         c.dataset.album = bb.id;
         c.appendChild(el('b', null, bb.title));
         c.appendChild(el('small', null, bb.items.length + ' item' + (bb.items.length === 1 ? '' : 's')));
-        c.addEventListener('click', function () { S.album = bb.id; bump('album:' + bb.id); renderApp(); });
+        activate(c, function () { S.album = bb.id; bump('album:' + bb.id); renderApp(); });
         al.appendChild(c);
       });
       sc.appendChild(al);
@@ -411,7 +420,7 @@
         var card = el('div', 'row');
         card.appendChild(el('div', 'who', n.title));
         n.lines.forEach(function (line) { card.appendChild(el('div', 'prev', line)); });
-        card.addEventListener('click', function () { bump('note:' + n.id); });
+        activate(card, function () { bump('note:' + n.id); });
         sc.appendChild(card);
       });
       return;
@@ -424,7 +433,7 @@
         w.appendChild(el('span', 'when', d.when));
         r.appendChild(w);
         r.appendChild(el('div', 'prev', d.note || ''));
-        r.addEventListener('click', function () { bump('day:' + d.id); });
+        activate(r, function () { bump('day:' + d.id); });
         sc.appendChild(r);
       });
       return;
@@ -436,7 +445,7 @@
         var card = el('div', 'row');
         card.appendChild(el('div', 'who', it.when));
         it.lines.forEach(function (line) { card.appendChild(el('div', 'prev', line)); });
-        card.addEventListener('click', function () { bump('journal:' + it.id); });
+        activate(card, function () { bump('journal:' + it.id); });
         sc.appendChild(card);
       });
     }
@@ -491,8 +500,9 @@
           audio.addEventListener('error', function () { playBtn.textContent = '\u25B6'; v.classList.add('broken'); rep.textContent = 'audio missing'; });
           S.audioEls[key] = audio;
         }
-        v.addEventListener('click', function (ev) {
-          ev.stopPropagation();
+        v.setAttribute('aria-label', 'Play the voice message from Nia');
+        activate(v, function (ev) {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
           if (!audio) {
             bump(key);
             rep.textContent = 'played ' + S.opened[key] + '×';
@@ -533,7 +543,7 @@
         shot.textContent = (it.lines || []).join('\n');
         card.appendChild(shot);
         card.appendChild(el('div', 'cap', it.caption || ''));
-        card.addEventListener('click', function () { bump('photo:' + it.id); });
+        activate(card, function () { bump('photo:' + it.id); });
         sc.appendChild(card);
         return;
       }
@@ -564,10 +574,12 @@
       '<div class="dots" id="pindots">· · · ·</div><div id="pinmsg" class="sub"></div>';
     sc.appendChild(box);
     var pad = el('div', 'pinpad');
-    ['1','2','3','4','5','6','7','8','9','C','0','‹'].forEach(function (k) {
+    ['1','2','3','4','5','6','7','8','9','C','‹'].forEach(function (k) {
       var b = el('button', null, k);
       b.type = 'button';
       b.dataset.key = k;
+      b.setAttribute('aria-label',
+        k === 'C' ? 'clear' : (k === '‹' ? 'delete last digit' : 'digit ' + k));
       b.addEventListener('click', function () { pinKey(a, k); });
       pad.appendChild(b);
     });
