@@ -71,3 +71,7 @@ rather than being generated overnight.
 Ready gate: **not met**. Live URL loads and the full loop is playable, but no check ran on pull
 requests until this PR and the screenshot artifacts do not exist yet. Name it in `STATUS.md` rather
 than opening the playtest issue early.
+
+## Overnight — 2026-12-31
+- Grok Bot lane opened via issue #11: CI screenshots for the two-viewport full loop (390×844 @2x and 1440×900, non-blank assertions, artifact). Voice fix PR #2 is merged; next is the CI screenshot job.
+- No Grok PR yet; merge only when checks are green.
